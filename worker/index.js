@@ -348,6 +348,9 @@ export default {
     headers.set('referrer-policy', 'strict-origin-when-cross-origin');
     headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
     headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+    if (['/sw.js', '/manifest.webmanifest', '/index.html'].includes(url.pathname)) {
+      headers.set('cache-control', 'no-cache, no-store, must-revalidate');
+    }
     return new Response(asset.body, {
       status: asset.status,
       statusText: asset.statusText,

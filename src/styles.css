@@ -2706,3 +2706,20 @@ h1, h2, h3, h4, p { margin: 0; }
   transition: color 0.2s;
 }
 .region-brief-link:hover { color: var(--accent); }
+.footer-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--band-ink);
+  opacity: 0.75;
+  transition: opacity 0.2s, color 0.2s;
+}
+.footer-refresh:hover { opacity: 1; color: #f3a488; }
+.footer-refresh:disabled { opacity: 0.5; cursor: wait; }
+.footer-refresh .spin { animation: refreshSpin 1s linear infinite; }
+@keyframes refreshSpin { to { transform: rotate(360deg); } }

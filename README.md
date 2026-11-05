@@ -53,6 +53,8 @@ Meridian is a fully installable PWA. Use the **phone-with-download icon** in the
 
 Once installed, it opens standalone with the Meridian icon, keeps saved stories on the device, and caches the app shell plus the latest edition so the front page still opens offline.
 
+The app checks for a new worker when it comes to the foreground, when the connection returns and every five minutes. When a new worker takes control it reloads once automatically, so phones do not need a hard refresh. A **Refresh app** control in the footer clears the cached shell and reloads as a fallback for any device still holding an older version.
+
 | Install instructions | Offline edition |
 | --- | --- |
 | ![Install instructions](docs/screenshots/install.png) | ![Offline edition](docs/screenshots/offline.png) |

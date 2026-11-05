@@ -1,10 +1,18 @@
-import { ArrowUpRight, Globe2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Globe2, RefreshCw } from 'lucide-react';
 import { CATEGORY_META, CATEGORY_ORDER } from '../lib.js';
 import { MeridianMark } from './Bits.jsx';
+import { refreshApp } from '../pwa.js';
 
 export default function Footer({ payload, onCategory, onAbout, onHome, onBrief, onCoverage, onFollowing, now }) {
   const stats = payload?.stats;
   const year = now ? new Date(now).getFullYear() : new Date().getFullYear();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const forceRefresh = async () => {
+    setRefreshing(true);
+    await refreshApp();
+  };
   return (
     <footer className="site-footer">
       <div className="shell footer-top">
@@ -60,6 +68,9 @@ export default function Footer({ payload, onCategory, onAbout, onHome, onBrief, 
           <a className="text-link" href="/api/status" target="_blank" rel="noreferrer">
             Live source health <ArrowUpRight size={13} />
           </a>
+          <button type="button" className="footer-refresh" onClick={forceRefresh} disabled={refreshing} title="Clear the cached app shell and reload">
+            <RefreshCw size={12} className={refreshing ? 'spin' : ''} /> {refreshing ? 'Refreshing…' : 'Refresh app'}
+          </button>
         </div>
       </div>
 
