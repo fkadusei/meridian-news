@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Lock, Unlock } from 'lucide-react';
+import { ArrowUpRight, Lock, TriangleAlert, Unlock } from 'lucide-react';
 import {
   BIAS_LABELS, biasBucket, categoryLabel, initials, spectrum, timeAgo,
 } from '../lib.js';
@@ -163,6 +163,7 @@ export function StoryCard({ story, onOpen, variant = 'default', index = 0, style
           <span className="kicker-dot">·</span>
           <span>{timeAgo(story.updatedAt)}</span>
           {story.freeCount > 0 && <FreePill count={story.freeCount} short />}
+          {story.gap?.severity === 'strong' && <CoverageGapBadge story={story} className="card-gap" />}
         </div>
         <h3 className="card-title">
           <button type="button" onClick={(event) => { event.stopPropagation(); onOpen(story); }}>
@@ -178,6 +179,19 @@ export function StoryCard({ story, onOpen, variant = 'default', index = 0, style
       </div>
       {variant === 'ranked' && <span className="rank-number">{String(index + 1).padStart(2, '0')}</span>}
     </article>
+  );
+}
+
+export function CoverageGapBadge({ story, className = '' }) {
+  if (!story?.gap) return null;
+  return (
+    <span
+      className={`gap-badge gap-${story.gap.severity || 'thin'} ${className}`}
+      title={`${story.gap.label} — ${story.sourceCount} outlets covering this story`}
+    >
+      <TriangleAlert size={10} aria-hidden="true" />
+      {story.gap.label}
+    </span>
   );
 }
 

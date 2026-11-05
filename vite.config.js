@@ -13,6 +13,8 @@ export default defineConfig({
         'favicon.png',
         'manifest.webmanifest',
         'icons/*.png',
+        'fonts/*.woff2',
+        'fonts/fonts.css',
       ],
       workbox: {
         globPatterns: ['**/*.{js,css,html}'],

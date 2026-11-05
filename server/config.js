@@ -168,7 +168,15 @@ export const SOURCES = {
   stereogum: { name: 'Stereogum', site: 'https://www.stereogum.com', bias: 'lean-left', paywall: 'free' },
   nme: { name: 'NME', site: 'https://www.nme.com', bias: 'lean-left', paywall: 'free' },
   slashfilm: { name: '/Film', site: 'https://www.slashfilm.com', bias: 'center', paywall: 'free' },
-  lithub: { name: 'Literary Hub', site: 'https://lithub.com', bias: 'lean-left', paywall: 'free' },
+  lithub: { name: 'Literary Hub', site: 'https://lithub.com', bias: 'lean-left', paywall: 'free' },  washingtontimes: { name: 'The Washington Times', site: 'https://www.washingtontimes.com', bias: 'lean-right', paywall: 'free' },
+  freebeacon: { name: 'Washington Free Beacon', site: 'https://freebeacon.com', bias: 'right', paywall: 'free' },
+  federalist: { name: 'The Federalist', site: 'https://thefederalist.com', bias: 'right', paywall: 'free' },
+  dailycaller: { name: 'The Daily Caller', site: 'https://dailycaller.com', bias: 'right', paywall: 'free' },
+  americanconservative: { name: 'The American Conservative', site: 'https://www.theamericanconservative.com', bias: 'lean-right', paywall: 'free' },
+  dispatch: { name: 'The Dispatch', site: 'https://thedispatch.com', bias: 'lean-right', paywall: 'metered' },
+  commentary: { name: 'Commentary', site: 'https://www.commentary.org', bias: 'right', paywall: 'metered' },
+  firstthings: { name: 'First Things', site: 'https://www.firstthings.com', bias: 'lean-right', paywall: 'free' },
+  spectator: { name: 'The Spectator', site: 'https://spectator.org', bias: 'lean-right', paywall: 'free' },
 };
 
 /**
@@ -411,6 +419,16 @@ export const FEEDS = [
   { id: 'motleyfool', source: 'motleyfool', url: 'https://www.fool.com/feeds/index.aspx', category: 'markets', region: 'us', priority: 3 },
   { id: 'investing', source: 'investing', url: 'https://www.investing.com/rss/news.rss', category: 'markets', region: 'global', priority: 3 },
   { id: 'benzinga', source: 'benzinga', url: 'https://www.benzinga.com/feed', category: 'markets', region: 'us', priority: 3 },
+  // ——— Broader political spectrum (validated 2026-11-05) ———
+  { id: 'washingtontimes', source: 'washingtontimes', url: 'https://www.washingtontimes.com/rss/headlines/news/', category: 'politics', region: 'us', priority: 5 },
+  { id: 'freebeacon', source: 'freebeacon', url: 'https://freebeacon.com/feed/', category: 'politics', region: 'us', priority: 4 },
+  { id: 'federalist', source: 'federalist', url: 'https://thefederalist.com/feed/', category: 'politics', region: 'us', priority: 4 },
+  { id: 'dailycaller', source: 'dailycaller', url: 'https://dailycaller.com/feed/', category: 'politics', region: 'us', priority: 3 },
+  { id: 'americanconservative', source: 'americanconservative', url: 'https://www.theamericanconservative.com/feed/', category: 'politics', region: 'us', priority: 4 },
+  { id: 'dispatch', source: 'dispatch', url: 'https://thedispatch.com/feed/', category: 'politics', region: 'us', priority: 4 },
+  { id: 'commentary', source: 'commentary', url: 'https://www.commentary.org/feed/', category: 'politics', region: 'us', priority: 4 },
+  { id: 'firstthings', source: 'firstthings', url: 'https://www.firstthings.com/rss', category: 'politics', region: 'us', priority: 3 },
+  { id: 'spectator', source: 'spectator', url: 'https://spectator.org/feed/', category: 'politics', region: 'uk', priority: 4 },
 ];
 
 export const CATEGORIES = [

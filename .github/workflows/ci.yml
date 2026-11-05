@@ -1,0 +1,63 @@
+# CI — validate the Meridian PWA and Cloudflare Worker on every push and PR.
+#
+# This workflow is deliberately secret-free: it installs, builds, syntax-checks
+# the entrypoints and bundles the Worker with `wrangler --dry-run` (no API calls
+# and no Cloudflare credentials). Deployment lives in deploy.yml.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Read-only token: CI never writes to the repo.
+permissions:
+  contents: read
+
+# Supersede in-flight runs for the same branch/PR when new commits land.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # package.json has no "packageManager" field, so pin the major here.
+      # pnpm 11 understands the committed lockfileVersion 9.0, which keeps
+      # `pnpm install --frozen-lockfile` reproducible (tested against
+      # pnpm 11.28.11). Bump this when the lockfile is regenerated with a
+      # newer major.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Fast structural check of the two Node entrypoints (no bundling needed).
+      - name: Syntax-check Worker and API entrypoints
+        run: |
+          node --check worker/index.js
+          node --check server/index.js
+
+      - name: Build
+        run: pnpm build
+
+      # Bundles the Worker and validates wrangler.jsonc exactly as deploy would,
+      # but uploads nothing. Catches broken imports/config before deploy.yml runs.
+      - name: Validate Worker bundle (dry run, no secrets)
+        run: pnpm exec wrangler deploy --dry-run --outdir dist-dry-run

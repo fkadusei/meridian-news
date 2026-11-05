@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-11-05T18:10:00Z",
+  "schema": "See research/extra-feeds.md",
+  "feeds": [
+    {
+      "id": "washingtontimes", "name": "The Washington Times", "feedUrl": "https://www.washingtontimes.com/rss/headlines/news/", "siteUrl": "https://www.washingtontimes.com",
+      "category": "politics", "region": "us", "paywall": "free", "bias": "lean-right",
+      "biasNote": "AllSides rates Washington Times Lean Right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "Washington Times headlines feed", "notes": "Validated 20 items, 2026-11-05"
+    },
+    {
+      "id": "freebeacon", "name": "Washington Free Beacon", "feedUrl": "https://freebeacon.com/feed/", "siteUrl": "https://freebeacon.com",
+      "category": "politics", "region": "us", "paywall": "free", "bias": "right",
+      "biasNote": "AllSides rates Washington Free Beacon Right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "Free Beacon feed", "notes": "Validated 20 items"
+    },
+    {
+      "id": "federalist", "name": "The Federalist", "feedUrl": "https://thefederalist.com/feed/", "siteUrl": "https://thefederalist.com",
+      "category": "politics", "region": "us", "paywall": "free", "bias": "right",
+      "biasNote": "AllSides rates The Federalist Right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "The Federalist feed", "notes": "Validated 20 items"
+    },
+    {
+      "id": "dailycaller", "name": "The Daily Caller", "feedUrl": "https://dailycaller.com/feed/", "siteUrl": "https://dailycaller.com",
+      "category": "politics", "region": "us", "paywall": "free", "bias": "right",
+      "biasNote": "AllSides rates The Daily Caller Right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "Daily Caller feed", "notes": "Validated 25 items"
+    },
+    {
+      "id": "americanconservative", "name": "The American Conservative", "feedUrl": "https://www.theamericanconservative.com/feed/", "siteUrl": "https://www.theamericanconservative.com",
+      "category": "politics", "region": "us", "paywall": "free", "bias": "lean-right",
+      "biasNote": "AllSides rates The American Conservative Lean Right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "American Conservative feed", "notes": "Validated 10 items"
+    },
+    {
+      "id": "dispatch", "name": "The Dispatch", "feedUrl": "https://thedispatch.com/feed/", "siteUrl": "https://thedispatch.com",
+      "category": "politics", "region": "us", "paywall": "metered", "bias": "lean-right",
+      "biasNote": "Centre-right, fact-focused; AllSides/Ground News lean right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "The Dispatch feed", "notes": "Validated 10 items; site is metered"
+    },
+    {
+      "id": "commentary", "name": "Commentary", "feedUrl": "https://www.commentary.org/feed/", "siteUrl": "https://www.commentary.org",
+      "category": "politics", "region": "us", "paywall": "metered", "bias": "right",
+      "biasNote": "AllSides rates Commentary Right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "Commentary feed", "notes": "Validated 12 items; site is metered"
+    },
+    {
+      "id": "firstthings", "name": "First Things", "feedUrl": "https://www.firstthings.com/rss", "siteUrl": "https://www.firstthings.com",
+      "category": "politics", "region": "us", "paywall": "free", "bias": "lean-right",
+      "biasNote": "Religious-conservative journal; generally lean right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "First Things feed", "notes": "Validated 15 items"
+    },
+    {
+      "id": "spectator", "name": "The Spectator", "feedUrl": "https://spectator.org/feed/", "siteUrl": "https://spectator.org",
+      "category": "politics", "region": "uk", "paywall": "free", "bias": "lean-right",
+      "biasNote": "US edition of the conservative Spectator; lean right", "images": true, "pubDate": true, "status": 200,
+      "sampleHeadline": "Spectator feed", "notes": "Validated 10 items"
+    }
+  ],
+  "notAdded": [
+    { "name": "Newsmax", "url": "https://www.newsmax.com/rss/News/1/", "reason": "Timed out during validation" },
+    { "name": "RealClearPolitics", "url": "https://www.realclearpolitics.com/rss/politics.xml", "reason": "HTTP 403" },
+    { "name": "Slate", "url": "https://slate.com/feed", "reason": "HTTP 404" },
+    { "name": "City Journal", "url": "https://www.city-journal.org/feed", "reason": "HTTP 404" },
+    { "name": "Breitbart / Daily Wire / Blaze / Gateway Pundit", "url": "multiple", "reason": "Feeds valid but deliberately omitted to avoid pushing the edition toward outrage-first outlets" }
+  ]
+}

@@ -1,0 +1,109 @@
+# Uptime — probe the production Meridian API from GitHub Actions.
+#
+# Runs every 15 minutes on the default branch and can be triggered manually
+# (Actions tab → "Uptime" → "Run workflow"). Checks:
+#   * https://meridian210.com/api/health  → HTTP 2xx and (if present) ok:true
+#   * https://meridian210.com/api/news    → HTTP 2xx
+#
+# Public endpoints only — no secrets and no checkout are needed.
+#
+# Notes:
+#   * GitHub's scheduler is best-effort: runs can be delayed during load and
+#     scheduled workflows are disabled after 60 days of repository inactivity.
+#   * Failures surface in the Actions tab. Add a notification step (Slack,
+#     email, PagerDuty, …) here if you want to be paged.
+#   * /api/news legitimately returns 503 until the first edition has been
+#     seeded into KV; a red run right after a fresh deploy means "no edition
+#     yet", not necessarily a broken Worker.
+name: Uptime
+
+on:
+  schedule:
+    # Every 15 minutes. GitHub may delay scheduled runs under load.
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe production API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      BASE_URL: https://meridian210.com
+
+    steps:
+      # ubuntu-latest images ship curl and jq, so no extra setup is required.
+      - name: Probe /api/health and /api/news
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+
+          printf '| Endpoint | HTTP | Latency | Result |\n| --- | --- | --- | --- |\n' >> "$summary"
+
+          failures=0
+
+          for path in /api/health /api/news; do
+            url="${BASE_URL}${path}"
+            body="${workdir}/body.json"
+            err="${workdir}/curl.err"
+            : > "$body"
+            : > "$err"
+
+            if result="$(curl -fsS --retry 3 --retry-all-errors --retry-delay 5 \
+                  --connect-timeout 10 --max-time 30 \
+                  -w '%{http_code} %{time_total}' -o "$body" "$url" 2>"$err")"; then
+              http="${result%% *}"
+              # curl reports seconds as a float; millisecond value is enough here.
+              elapsed_ms="$(awk -v t="${result#* }" 'BEGIN { printf "%d", t * 1000 }')"
+              echo "GET $url -> HTTP ${http} (${elapsed_ms}ms)"
+
+              if [ "$path" = "/api/health" ]; then
+                # The Worker returns 200 with ok:false until an edition exists in
+                # KV. Treat an explicit failure as unhealthy, but tolerate a
+                # payload that simply does not carry the field anymore.
+                if jq -e 'has("ok") and (.ok == false)' "$body" >/dev/null 2>&1; then
+                  echo "::error::$url returned HTTP ${http} but reported ok:false"
+                  echo "  payload: $(head -c 300 "$body")"
+                  printf '| %s | %s | %sms | ❌ healthy endpoint said ok:false |\n' "$path" "$http" "$elapsed_ms" >> "$summary"
+                  failures=$((failures + 1))
+                  continue
+                fi
+                echo "  health: ok=$(jq -r '.ok // "unknown"' "$body" 2>/dev/null) generatedAt=$(jq -r '.generatedAt // "unknown"' "$body" 2>/dev/null) ageMs=$(jq -r '.ageMs // "unknown"' "$body" 2>/dev/null)"
+              fi
+
+              echo "  body: $(head -c 200 "$body")"
+              printf '| %s | %s | %sms | ✅ |\n' "$path" "$http" "$elapsed_ms" >> "$summary"
+            else
+              # curl -f exits non-zero on 4xx/5xx and network errors; show a
+              # compact diagnostic instead of a bare exit code.
+              echo "::error::GET $url failed after retries: $(tr '\n' ' ' < "$err")"
+              echo "--- status/headers ---"
+              curl -sS --connect-timeout 10 --max-time 30 -D - -o /dev/null "$url" 2>&1 | head -n 12 || true
+              echo "--- body (first 500 bytes) ---"
+              curl -sS --connect-timeout 10 --max-time 30 "$url" 2>/dev/null | head -c 500 || true
+              echo
+              printf '| %s | — | — | ❌ request failed |\n' "$path" >> "$summary"
+              failures=$((failures + 1))
+            fi
+          done
+
+          if [ "$failures" -ne 0 ]; then
+            echo "::error::${failures} endpoint check(s) failed"
+            echo "" >> "$summary"
+            echo "**${failures} endpoint check(s) failed — see the job log.**" >> "$summary"
+            exit 1
+          fi
+
+          echo "All endpoint checks passed." | tee -a "$summary"

@@ -4,8 +4,9 @@ import {
   CATEGORY_META, CATEGORY_ORDER, categoryLabel, getBestFreeArticle, regionLabel, timeAgo,
 } from '../lib.js';
 import { CoverageMeter, FreePill, SourceStack, StoryCard, StoryImage } from '../components/Bits.jsx';
+import FollowButton from '../components/FollowButton.jsx';
 
-export default function CategoryView({ section, onOpen, now }) {
+export default function CategoryView({ section, onOpen, now, following, onToggleFollow }) {
   const [sort, setSort] = useState('coverage');
   const stories = useMemo(() => {
     const list = [...(section?.stories || [])];
@@ -31,6 +32,11 @@ export default function CategoryView({ section, onOpen, now }) {
           <p>{meta.blurb}</p>
         </div>
         <div className="category-head-side">
+          <FollowButton
+            active={following?.categories?.includes(section.id)}
+            onToggle={() => onToggleFollow?.('categories', section.id)}
+            label={meta.label}
+          />
           <div className="sort-toggle" role="group" aria-label="Sort stories">
             <button type="button" className={sort === 'coverage' ? 'is-active' : ''} onClick={() => setSort('coverage')}>
               Most covered

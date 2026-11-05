@@ -1,18 +1,24 @@
 {
   "id": "/",
-  "name": "Meridian — World News",
+  "name": "Meridian \u2014 World News",
   "short_name": "Meridian",
   "description": "World news without the walls: live headlines from 190+ newsrooms, clustered across the political spectrum, always with a paywall-free way to read.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#f4f1e9",
   "theme_color": "#17150f",
   "orientation": "any",
   "lang": "en-US",
   "dir": "ltr",
-  "categories": ["news", "magazines"],
+  "categories": [
+    "news",
+    "magazines"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
@@ -54,6 +60,44 @@
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Meridian on mobile"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Brief",
+      "short_name": "Brief",
+      "description": "The six stories that matter today",
+      "url": "/brief",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Coverage Report",
+      "short_name": "Coverage",
+      "description": "See the gaps in today's coverage",
+      "url": "/coverage",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Markets",
+      "short_name": "Markets",
+      "description": "Stocks, bonds and the money in motion",
+      "url": "/section/markets",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

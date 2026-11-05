@@ -1,3 +1,5 @@
+import { REGIONS } from './router.js';
+
 export const CATEGORY_META = {
   world: {
     label: 'World',
@@ -75,8 +77,10 @@ export function categoryLabel(id) {
 }
 
 export function regionLabel(id) {
-  return REGION_LABELS[id] || 'Global';
+  return REGIONS.find((region) => region.id === id)?.label || REGION_LABELS[id] || 'Global';
 }
+
+
 
 export function timeAgo(iso, now = Date.now()) {
   if (!iso) return '';

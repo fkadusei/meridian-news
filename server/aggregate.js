@@ -193,9 +193,29 @@ export async function aggregateNews() {
   const articleCount = allArticles.length;
   const freeArticles = allArticles.filter((article) => article.free).length;
 
+  const gapStories = stories
+    .filter((story) => story.gap)
+    .sort((a, b) => b.sourceCount - a.sourceCount || b.score - a.score)
+    .slice(0, 12);
+  const mix = stories.reduce((accumulator, story) => {
+    accumulator.left += story.biasCounts.left;
+    accumulator.center += story.biasCounts.center;
+    accumulator.right += story.biasCounts.right;
+    return accumulator;
+  }, { left: 0, center: 0, right: 0 });
+  const regionCounts = stories.reduce((accumulator, story) => {
+    accumulator[story.region] = (accumulator[story.region] || 0) + 1;
+    return accumulator;
+  }, {});
   const payload = {
     generatedAt: new Date().toISOString(),
     sources: new Set(stories.flatMap((story) => story.sources.map((source) => source.id))).size,
+    regionCounts,
+    insights: {
+      mix,
+      gapStories,
+      gapCount: gapStories.length,
+    },
     stats: {
       feedsTotal: FEEDS.length,
       feedsOk,

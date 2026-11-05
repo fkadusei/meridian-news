@@ -32,5 +32,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "homepage": "https://meridian210.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fkadusei/meridian-news.git"
   }
 }

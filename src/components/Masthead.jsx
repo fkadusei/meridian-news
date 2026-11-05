@@ -14,6 +14,7 @@ export default function Masthead({
   onHome,
   onSaved,
   onAbout,
+  onBrief,
   query,
   setQuery,
   searchOpen,
@@ -59,6 +60,7 @@ export default function Masthead({
             <span><strong>Tokyo</strong> {clockFor('Asia/Tokyo')}</span>
           </div>
           <div className="topbar-actions">
+            <button type="button" className="topbar-link" onClick={onBrief}>The Brief</button>
             <button type="button" className="topbar-link" onClick={onAbout}>
               <Info size={13} /> About &amp; method
             </button>

@@ -1,0 +1,115 @@
+# Deploy — build and publish the Meridian Cloudflare Worker (meridian210.com).
+#
+# Triggers:
+#   * push to main (docs/markdown/research-only changes are skipped)
+#   * manual: Actions tab → "Deploy" → "Run workflow"
+#
+# ── Required repository secrets ──────────────────────────────────────────────
+# Settings → Secrets and variables → Actions → Repository secrets:
+#
+#   CLOUDFLARE_API_TOKEN   scoped token, created as described below
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account ID (32-char hex, visible on the
+#                          dashboard Workers & Pages overview / in the URL)
+#
+# Both may instead be defined on the "production" environment
+# (Settings → Environments → production); this job runs in that environment.
+#
+# ── Creating the scoped API token ────────────────────────────────────────────
+# 1. https://dash.cloudflare.com/profile/api-tokens → "Create Token" →
+#    "Create Custom Token".
+# 2. Permissions (resource scope in parentheses):
+#
+#      Account  (this account)            Workers Scripts: Edit
+#      Account  (this account)            Workers KV Storage: Edit
+#      Account  (this account)            Account Settings: Read
+#      Zone     (meridian210.com)         Workers Routes: Edit
+#      Zone     (meridian210.com)         Zone: Read
+#
+#    Workers Scripts + Workers KV Storage upload the Worker and bind NEWS_KV.
+#    Workers Routes + Zone: Read are required because wrangler.jsonc declares
+#    the custom domains meridian210.com and www.meridian210.com
+#    (routes with "custom_domain": true) and manages the resulting DNS records.
+# 3. Account resources: include the target account. Zone resources: include
+#    meridian210.com (or all zones of the account). Keep the token scoped —
+#    do not use a global API key.
+# 4. Save the token as CLOUDFLARE_API_TOKEN; put the account ID in
+#    CLOUDFLARE_ACCOUNT_ID.
+#
+# ── Other Cloudflare-side setup this workflow does NOT create ────────────────
+#   * The KV namespace bound as NEWS_KV in wrangler.jsonc.
+#   * The Worker secret REFRESH_TOKEN (only needed for POST /api/refresh):
+#       cd <repo> && pnpm exec wrangler secret put REFRESH_TOKEN
+#   * Custom domain DNS/route validation: wrangler creates the routes from
+#     wrangler.jsonc, but the zone must already be active on the account.
+name: Deploy
+
+on:
+  # Manual only until the two Cloudflare repository secrets are configured.
+  # Once they exist, uncomment the push trigger below to deploy on every
+  # production change (docs/markdown/research-only pushes are ignored):
+  #
+  # push:
+  #   branches: [main]
+  #   paths-ignore:
+  #     - 'docs/**'
+  #     - '**/*.md'
+  #     - 'research/**'
+  workflow_dispatch:
+
+# Read-only token: the deploy uses its own scoped Cloudflare API token.
+permissions:
+  contents: read
+
+# Never let two deploys race; the newest commit wins.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      # Set once the custom domain is serving traffic, so the deployment links
+      # to it: url: https://meridian210.com
+
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The Worker serves the built SPA through the ASSETS binding, so dist/
+      # must exist before `wrangler deploy` uploads it.
+      - name: Build
+        run: pnpm build
+
+      # cloudflare/wrangler-action@v3 detects pnpm from pnpm-lock.yaml and runs
+      # `pnpm exec wrangler deploy` in this repo (equivalent to the `deploy`
+      # command). It reads wrangler.jsonc, which pins the custom domain
+      # meridian210.com / www.meridian210.com and the NEWS_KV binding.
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

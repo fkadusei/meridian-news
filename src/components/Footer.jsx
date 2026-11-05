@@ -2,7 +2,7 @@ import { ArrowUpRight, Globe2 } from 'lucide-react';
 import { CATEGORY_META, CATEGORY_ORDER } from '../lib.js';
 import { MeridianMark } from './Bits.jsx';
 
-export default function Footer({ payload, onCategory, onAbout, onHome, now }) {
+export default function Footer({ payload, onCategory, onAbout, onHome, onBrief, onCoverage, onFollowing, now }) {
   const stats = payload?.stats;
   const year = now ? new Date(now).getFullYear() : new Date().getFullYear();
   return (
@@ -45,6 +45,9 @@ export default function Footer({ payload, onCategory, onAbout, onHome, now }) {
                 <button type="button" onClick={() => onCategory(category)}>{CATEGORY_META[category].label}</button>
               </li>
             ))}
+            <li><button type="button" onClick={onBrief}>The Brief</button></li>
+            <li><button type="button" onClick={onCoverage}>Coverage report</button></li>
+            <li><button type="button" onClick={onFollowing}>Following</button></li>
             <li><button type="button" onClick={onAbout}>About &amp; method</button></li>
           </ul>
         </div>

@@ -219,6 +219,19 @@ export function buildStory(cluster) {
 
   const biasCounts = { left: 0, center: 0, right: 0 };
   for (const source of sources) biasCounts[biasBucket(source.bias)] += 1;
+  const totalSources = sources.length;
+  let gap = null;
+  if (totalSources >= 5) {
+    if (biasCounts.right === 0 && biasCounts.left >= 2) {
+      gap = { side: 'right', label: 'No right-leaning coverage', severity: biasCounts.left >= 4 ? 'strong' : 'thin' };
+    } else if (biasCounts.left === 0 && biasCounts.right >= 2) {
+      gap = { side: 'left', label: 'No left-leaning coverage', severity: biasCounts.right >= 4 ? 'strong' : 'thin' };
+    } else if (biasCounts.right <= 1 && biasCounts.left >= 4) {
+      gap = { side: 'right', label: 'Right-leaning coverage is thin', severity: 'thin' };
+    } else if (biasCounts.left <= 1 && biasCounts.right >= 4) {
+      gap = { side: 'left', label: 'Left-leaning coverage is thin', severity: 'thin' };
+    }
+  }
 
   const image = sortedArticles.map((a) => a.image).find(Boolean) || null;
   const summary = [primary.summary, ...sortedArticles.map((a) => a.summary)]
@@ -241,6 +254,7 @@ export function buildStory(cluster) {
     sourceCount: sources.length,
     freeCount,
     biasCounts,
+    gap,
     sources,
     primary: {
       title: primary.title,

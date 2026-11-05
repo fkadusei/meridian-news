@@ -27,6 +27,7 @@ const state = {
   lastError: null,
   lastAttempt: 0,
   clients: new Set(),
+  reports: [],
 };
 
 function broadcast(event, data) {
@@ -119,6 +120,48 @@ app.get('/api/search', (req, res) => {
   }
   res.setHeader('Cache-Control', 'no-store');
   res.json({ query, ...searchEdition(query) });
+});
+
+app.get('/api/story/:id', (req, res) => {
+  const story = state.stories.find((entry) => entry.id === req.params.id);
+  if (!story) {
+    res.status(404).json({ error: 'Story not found' });
+    return;
+  }
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  res.json(story);
+});
+
+app.post('/api/report', (req, res) => {
+  const message = String(req.body?.message || '').trim().slice(0, 2000);
+  const type = ['broken-link', 'wrong-source', 'bias-label', 'other'].includes(req.body?.type) ? req.body.type : 'other';
+  if (message.length < 5) {
+    res.status(400).json({ error: 'Please add a short description.' });
+    return;
+  }
+  const report = {
+    id: crypto.randomUUID(),
+    storyId: String(req.body?.storyId || '').slice(0, 64),
+    url: String(req.body?.url || '').slice(0, 500),
+    type,
+    message,
+    createdAt: new Date().toISOString(),
+  };
+  state.reports.push(report);
+  console.log('[meridian] reader report', report);
+  res.json({ ok: true, reportId: report.id });
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const sections = ['world','politics','business','markets','realestate','technology','science','health','sports','entertainment','culture','fashion','environment'];
+  const regions = ['global','africa','americas','asia','europe','middle-east','oceania'];
+  const urls = [
+    '', 'brief', 'coverage', 'about', 'following',
+    ...sections.map((id) => `section/${id}`),
+    ...regions.map((id) => `region/${id}`),
+    ...state.stories.map((story) => `story/${story.id}`),
+  ].map((path) => `  <url><loc>https://meridian210.com/${path}</loc><changefreq>${path.startsWith('story/') ? 'weekly' : 'daily'}</changefreq></url>`);
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`);
 });
 
 app.get('/api/status', (req, res) => {

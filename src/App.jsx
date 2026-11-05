@@ -3,18 +3,24 @@ import { Radio, WifiOff } from 'lucide-react';
 import {
   allStories, CATEGORY_META, searchStories,
 } from './lib.js';
+import { readRoute, navigate, REGIONS } from './router.js';
 import { BootScreen } from './components/Loading.jsx';
 import Masthead from './components/Masthead.jsx';
-import StoryDrawer from './components/StoryDrawer.jsx';
-import InfoModal from './components/InfoModal.jsx';
 import HeadlineTicker from './components/HeadlineTicker.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './components/Home.jsx';
 import CategoryView from './views/CategoryView.jsx';
-import { SavedView, SearchView } from './views/LibraryViews.jsx';
+import RegionView from './views/RegionView.jsx';
+import StoryPage from './views/StoryPage.jsx';
+import BriefView from './views/BriefView.jsx';
+import CoverageReportView from './views/CoverageReportView.jsx';
+import TrustView from './views/TrustView.jsx';
+import { FollowingView, SavedView, SearchView } from './views/LibraryViews.jsx';
 
 const SAVED_KEY = 'meridian:saved:v1';
 const THEME_KEY = 'meridian:theme';
+const FOLLOW_KEY = 'meridian:following:v1';
+const LAST_VISIT_KEY = 'meridian:last-visit:v1';
 
 function readSaved() {
   try {
@@ -25,23 +31,63 @@ function readSaved() {
   }
 }
 
+function readFollowing() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(FOLLOW_KEY) || '{}');
+    return {
+      categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+      regions: Array.isArray(parsed.regions) ? parsed.regions : [],
+      sources: Array.isArray(parsed.sources) ? parsed.sources : [],
+    };
+  } catch {
+    return { categories: [], regions: [], sources: [] };
+  }
+}
+
 function snapshotStory(story) {
   return { ...story, articles: (story.articles || []).slice(0, 10) };
+}
+
+function StoryLoading() {
+  return (
+    <div className="shell story-page story-page-loading">
+      <div className="skeleton-line w-180 h-12" />
+      <div className="skeleton-line w-90 h-12" />
+      <div className="skeleton-line w-full h-54" style={{ marginTop: 22 }} />
+      <div className="skeleton-line w-80 h-54" />
+      <div className="skeleton-hero" style={{ paddingTop: 30 }}>
+        <div className="skeleton-media" />
+        <div className="skeleton-copy"><div className="skeleton-line w-full h-22" /><div className="skeleton-line w-70 h-22" /><div className="skeleton-line w-full h-18" /></div>
+      </div>
+    </div>
+  );
+}
+
+function StoryMissing({ onHome }) {
+  return (
+    <div className="shell empty-state tall story-missing">
+      <h1>This story has moved on.</h1>
+      <p>It may have fallen outside the 72-hour edition window. Try the front page or search for the topic.</p>
+      <button type="button" className="button button-ink" onClick={onHome}>Back to the front page</button>
+    </div>
+  );
 }
 
 export default function App() {
   const [payload, setPayload] = useState(null);
   const [bootError, setBootError] = useState(null);
-  const [activeView, setActiveView] = useState('top');
-  const [activeStory, setActiveStory] = useState(null);
+  const [route, setRoute] = useState(() => readRoute());
+  const [story, setStory] = useState(null);
+  const [storyStatus, setStoryStatus] = useState('idle');
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
   const [live, setLive] = useState('connecting');
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   const [now, setNow] = useState(Date.now());
   const [toast, setToast] = useState(null);
   const [savedStories, setSavedStories] = useState(readSaved);
+  const [following, setFollowing] = useState(readFollowing);
+  const [since, setSince] = useState(null);
   const [searchResults, setSearchResults] = useState([]);
   const [searchTotal, setSearchTotal] = useState(0);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -57,23 +103,21 @@ export default function App() {
 
   const payloadRef = useRef(null);
   const savingRef = useRef(false);
+  const storyCacheRef = useRef({});
+  const sinceChecked = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      /* private mode */
-    }
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
   }, [theme]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(savedStories));
-    } catch {
-      /* quota */
-    }
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedStories)); } catch { /* quota */ }
   }, [savedStories]);
+
+  useEffect(() => {
+    try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(following)); } catch { /* quota */ }
+  }, [following]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
@@ -97,11 +141,25 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(readRoute());
+      setQuery('');
+      setSearchOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+  }, [route.type, route.id]);
+
   const applyPayload = useCallback((data, announce = true) => {
     const previous = payloadRef.current;
     if (previous && announce && data.generatedAt !== previous.generatedAt) {
-      const previousIds = new Set(allStories(previous).map((story) => story.id));
-      const fresh = data.latest.filter((story) => !previousIds.has(story.id)).length;
+      const previousIds = new Set(allStories(previous).map((entry) => entry.id));
+      const fresh = data.latest.filter((entry) => !previousIds.has(entry.id)).length;
       setToast(fresh > 0
         ? `${fresh} new ${fresh === 1 ? 'story' : 'stories'} just landed`
         : 'The edition is up to date');
@@ -127,7 +185,7 @@ export default function App() {
     }
   }, [applyPayload]);
 
-  // Cold start: the server may still be assembling its first edition.
+  // Cold start: the Worker/API may still be assembling the first edition.
   useEffect(() => {
     let cancelled = false;
     let attempt = 0;
@@ -149,17 +207,15 @@ export default function App() {
         }
         await new Promise((resolve) => setTimeout(resolve, 2200));
       }
-      if (!cancelled) {
-        setBootError('Could not reach the newsroom. Check that the API server is running, then try again.');
-      }
+      if (!cancelled) setBootError('Could not reach the newsroom. Check your connection, then try again.');
     };
     boot();
     return () => { cancelled = true; };
   }, [applyPayload]);
 
-  // Live updates: SSE when available, polling as a safety net.
   const hasPayload = Boolean(payload);
 
+  // SSE on the local Express server; Cloudflare uses a 60s poll.
   useEffect(() => {
     if (!hasPayload) return undefined;
     let source;
@@ -168,36 +224,21 @@ export default function App() {
 
     const startSse = () => {
       if (stopped) return;
-      try {
-        source = new EventSource('/api/stream');
-      } catch {
-        setLive('live');
-        return;
-      }
+      try { source = new EventSource('/api/stream'); } catch { setLive('live'); return; }
       source.addEventListener('hello', () => setLive('live'));
-      source.addEventListener('update', () => {
-        setLive('live');
-        pullLatest(true);
-      });
+      source.addEventListener('update', () => { setLive('live'); pullLatest(true); });
       source.addEventListener('error', () => {
         source?.close();
         if (stopped) return;
-        // The edition still refreshes on the 60s poll; try SSE again later.
         setLive('live');
         reconnectTimer = setTimeout(startSse, 60_000);
       });
     };
 
-    // Cloudflare serves the edition from KV and updates via cron, so it
-    // advertises polling instead of SSE. Local Express advertises SSE.
     fetch('/api/capabilities', { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : null))
-      .then((capabilities) => {
-        if (!stopped && capabilities?.transport === 'sse') startSse();
-      })
-      .catch(() => {
-        /* polling only */
-      });
+      .then((capabilities) => { if (!stopped && capabilities?.transport === 'sse') startSse(); })
+      .catch(() => { /* polling only */ });
 
     const pollTimer = setInterval(() => pullLatest(true), 60_000);
     return () => {
@@ -208,61 +249,130 @@ export default function App() {
     };
   }, [hasPayload, pullLatest]);
 
+  // Load / refresh a directly linked story.
   useEffect(() => {
-    if (!payload || !activeStory) return;
-    const found = allStories(payload).find((story) => story.id === activeStory.id);
-    if (found) setActiveStory(found);
-  }, [payload, activeStory?.id]);
+    if (route.type !== 'story') {
+      setStory(null);
+      setStoryStatus('idle');
+      return undefined;
+    }
+    const id = route.id;
+    const cached = storyCacheRef.current[id] || savedStories.find((entry) => entry.id === id);
+    if (cached) {
+      setStory(cached);
+      setStoryStatus('ready');
+      return undefined;
+    }
+    let cancelled = false;
+    setStory(null);
+    setStoryStatus('loading');
+    fetch(`/api/story/${encodeURIComponent(id)}`, { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Story not found');
+        return response.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        storyCacheRef.current[id] = data;
+        setStory(data);
+        setStoryStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setStory(null);
+          setStoryStatus('missing');
+        }
+      });
+    return () => { cancelled = true; };
+  }, [route.type, route.id]);
 
-  const openStory = useCallback((story) => setActiveStory(story), []);
-  const closeStory = useCallback(() => setActiveStory(null), []);
+  // While the edition changes, keep an open story fresh when it is in the payload.
+  useEffect(() => {
+    if (!payload || !story) return;
+    const fresh = allStories(payload).find((entry) => entry.id === story.id);
+    if (fresh) {
+      storyCacheRef.current[fresh.id] = fresh;
+      setStory(fresh);
+    }
+  }, [payload, story?.id]);
 
-  const toggleSave = useCallback((story) => {
+  // "Since your last visit" is computed once per session.
+  useEffect(() => {
+    if (!payload || sinceChecked.current) return;
+    sinceChecked.current = true;
+    const storedVisit = localStorage.getItem(LAST_VISIT_KEY);
+    const previous = storedVisit ? Date.parse(storedVisit) : 0;
+    const nowTime = Date.now();
+    if (Number.isFinite(previous) && previous > 0 && nowTime - previous > 60 * 60 * 1000) {
+      const fresh = allStories(payload)
+        .filter((entry) => new Date(entry.publishedAt).getTime() > previous)
+        .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+      if (fresh.length > 1) setSince({ count: fresh.length, stories: fresh.slice(0, 3) });
+    }
+    try { localStorage.setItem(LAST_VISIT_KEY, new Date(nowTime).toISOString()); } catch { /* ignore */ }
+  }, [payload]);
+
+  const stories = useMemo(() => allStories(payload), [payload]);
+  const isSearching = query.trim().length > 0;
+  const section = useMemo(
+    () => payload?.sections?.find((entry) => entry.id === route.id) || null,
+    [payload, route.id],
+  );
+  const regionStories = useMemo(
+    () => (route.type === 'region' ? stories.filter((entry) => entry.region === route.id) : []),
+    [stories, route.type, route.id],
+  );
+  const related = useMemo(() => {
+    if (!story) return [];
+    return stories
+      .filter((entry) => entry.id !== story.id && entry.category === story.category)
+      .sort((a, b) => b.sourceCount - a.sourceCount)
+      .slice(0, 3);
+  }, [stories, story]);
+
+  const openStory = useCallback((entry) => {
+    if (!entry) return;
+    storyCacheRef.current[entry.id] = entry;
+    setQuery('');
+    setSearchOpen(false);
+    navigate(`/story/${entry.id}`);
+  }, []);
+
+  const go = useCallback((path) => {
+    setQuery('');
+    setSearchOpen(false);
+    navigate(path);
+  }, []);
+
+  const goHome = useCallback(() => go('/'), [go]);
+  const goSaved = useCallback(() => go('/saved'), [go]);
+  const goFollowing = useCallback(() => go('/following'), [go]);
+  const goAbout = useCallback(() => go('/about'), [go]);
+  const goBrief = useCallback(() => go('/brief'), [go]);
+  const goCoverage = useCallback(() => go('/coverage'), [go]);
+  const goCategory = useCallback((category) => go(`/section/${category}`), [go]);
+  const goRegion = useCallback((region) => go(`/region/${region}`), [go]);
+
+  const toggleSave = useCallback((entry) => {
     setSavedStories((previous) => {
-      if (previous.some((entry) => entry.id === story.id)) {
-        return previous.filter((entry) => entry.id !== story.id);
-      }
-      return [snapshotStory(story), ...previous].slice(0, 60);
+      if (previous.some((saved) => saved.id === entry.id)) return previous.filter((saved) => saved.id !== entry.id);
+      return [snapshotStory(entry), ...previous].slice(0, 60);
     });
   }, []);
 
-  const isSaved = useCallback(
-    (storyId) => savedStories.some((story) => story.id === storyId),
-    [savedStories],
-  );
-
-  const go = useCallback((view) => {
-    setActiveView(view);
-    setQuery('');
-    setSearchOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const toggleFollow = useCallback((type, id) => {
+    setFollowing((previous) => {
+      const list = previous[type] || [];
+      return {
+        ...previous,
+        [type]: list.includes(id) ? list.filter((value) => value !== id) : [...list, id],
+      };
+    });
   }, []);
 
-  const selectCategory = useCallback((category) => go(category), [go]);
-  const goHome = useCallback(() => go('top'), [go]);
-  const goSaved = useCallback(() => go('saved'), [go]);
-  const goAbout = useCallback(() => setInfoOpen(true), []);
+  const isSaved = useCallback((storyId) => savedStories.some((entry) => entry.id === storyId), [savedStories]);
 
-  useEffect(() => {
-    const label = query.trim()
-      ? 'Search'
-      : activeView === 'top'
-        ? 'Front page'
-        : activeView === 'saved'
-          ? 'Saved stories'
-          : CATEGORY_META[activeView]?.label || 'News';
-    document.title = `Meridian — ${label}`;
-  }, [activeView, query]);
-
-  const section = useMemo(
-    () => payload?.sections?.find((entry) => entry.id === activeView) || null,
-    [payload, activeView],
-  );
-  const stories = useMemo(() => allStories(payload), [payload]);
-  const isSearching = query.trim().length > 0;
-
-  // Search spans the whole edition (not just the stories on the front page),
-  // with a local instant fallback while the request is in flight.
+  // Search spans the whole edition, with an instant local fallback.
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed) {
@@ -298,16 +408,136 @@ export default function App() {
     };
   }, [query, stories]);
 
+  useEffect(() => {
+    const label = query.trim()
+      ? 'Search'
+      : route.type === 'story' && story
+        ? story.title
+        : route.type === 'brief'
+          ? 'The Brief'
+          : route.type === 'coverage'
+            ? 'Coverage Report'
+            : route.type === 'about'
+              ? 'About & Method'
+              : route.type === 'saved'
+                ? 'Saved Stories'
+                : route.type === 'following'
+                  ? 'Following'
+                  : route.type === 'section'
+                    ? CATEGORY_META[route.id]?.label || 'Section'
+                    : route.type === 'region'
+                      ? REGIONS.find((region) => region.id === route.id)?.label || 'Region'
+                      : 'Front page';
+    document.title = `${label} — Meridian`;
+  }, [route, story, query]);
+
+  const activeView = route.type === 'section'
+    ? route.id
+    : ['saved', 'following'].includes(route.type)
+      ? 'saved'
+      : route.type;
+
+  const dismissSince = useCallback(() => {
+    setSince(null);
+    try { localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString()); } catch { /* ignore */ }
+  }, []);
+
   if (!payload) {
-    const bootFeeds = 170;
     return (
       <div className="app">
-        {bootError ? (
-          <BootScreen error={bootError} onRetry={() => window.location.reload()} />
-        ) : (
-          <BootScreen feeds={bootFeeds} />
-        )}
+        {bootError ? <BootScreen error={bootError} onRetry={() => window.location.reload()} /> : <BootScreen feeds={196} />}
       </div>
+    );
+  }
+
+  let content;
+  if (isSearching) {
+    content = (
+      <SearchView
+        query={query}
+        results={searchResults}
+        total={searchTotal}
+        loading={searchLoading}
+        onOpen={openStory}
+        onHome={goHome}
+      />
+    );
+  } else if (route.type === 'story') {
+    content = storyStatus === 'ready' && story
+      ? (
+        <StoryPage
+          story={story}
+          related={related}
+          saved={isSaved(story.id)}
+          onSave={() => toggleSave(story)}
+          onBack={goHome}
+          onOpen={openStory}
+          following={following}
+          onToggleFollow={toggleFollow}
+        />
+      )
+      : storyStatus === 'missing' ? <StoryMissing onHome={goHome} /> : <StoryLoading />;
+  } else if (route.type === 'brief') {
+    content = <BriefView payload={payload} now={now} onOpen={openStory} onHome={goHome} onCoverage={goCoverage} />;
+  } else if (route.type === 'coverage') {
+    content = <CoverageReportView payload={payload} onOpen={openStory} onAbout={goAbout} onHome={goHome} now={now} />;
+  } else if (route.type === 'about') {
+    content = <TrustView payload={payload} onHome={goHome} />;
+  } else if (route.type === 'region') {
+    content = (
+      <RegionView
+        region={route.id}
+        stories={regionStories}
+        onOpen={openStory}
+        following={following}
+        onToggleFollow={toggleFollow}
+        now={now}
+      />
+    );
+  } else if (route.type === 'section') {
+    content = (
+      <CategoryView
+        section={section}
+        onOpen={openStory}
+        now={now}
+        following={following}
+        onToggleFollow={toggleFollow}
+      />
+    );
+  } else if (route.type === 'following') {
+    content = (
+      <FollowingView
+        stories={stories}
+        following={following}
+        onOpen={openStory}
+        onHome={goHome}
+        onTab={(tab) => (tab === 'following' ? goFollowing() : goSaved())}
+        onToggleFollow={toggleFollow}
+      />
+    );
+  } else if (route.type === 'saved') {
+    content = (
+      <SavedView
+        stories={savedStories}
+        onOpen={openStory}
+        onHome={goHome}
+        onTab={(tab) => (tab === 'following' ? goFollowing() : goSaved())}
+      />
+    );
+  } else {
+    content = (
+      <Home
+        payload={payload}
+        onOpen={openStory}
+        onCategory={goCategory}
+        onAbout={goAbout}
+        now={now}
+        onRegion={goRegion}
+        onCoverage={goCoverage}
+        onBrief={goBrief}
+        since={since}
+        onDismissSince={dismissSince}
+      />
     );
   }
 
@@ -321,10 +551,11 @@ export default function App() {
         now={now}
         activeView={isSearching ? 'search' : activeView}
         online={online}
-        onCategory={selectCategory}
+        onCategory={goCategory}
         onHome={goHome}
         onSaved={goSaved}
         onAbout={goAbout}
+        onBrief={goBrief}
         query={query}
         setQuery={setQuery}
         searchOpen={searchOpen}
@@ -341,50 +572,24 @@ export default function App() {
         </div>
       )}
 
-      <main id="main-content" className="main-content">
-        {isSearching ? (
-          <SearchView
-            query={query}
-            results={searchResults}
-            total={searchTotal}
-            loading={searchLoading}
-            onOpen={openStory}
-            onHome={goHome}
-          />
-        ) : activeView === 'top' ? (
-          <Home
-            payload={payload}
-            onOpen={openStory}
-            onCategory={selectCategory}
-            onAbout={goAbout}
-            now={now}
-          />
-        ) : activeView === 'saved' ? (
-          <SavedView stories={savedStories} onOpen={openStory} onHome={goHome} />
-        ) : (
-          <CategoryView section={section} onOpen={openStory} now={now} />
-        )}
-      </main>
+      <main id="main-content" className="main-content">{content}</main>
 
-      <Footer payload={payload} onCategory={selectCategory} onAbout={goAbout} onHome={goHome} now={now} />
-
-      <StoryDrawer
-        story={activeStory}
-        onClose={closeStory}
-        onSave={toggleSave}
-        isSaved={isSaved}
+      <Footer
+        payload={payload}
+        onCategory={goCategory}
+        onAbout={goAbout}
+        onHome={goHome}
+        onBrief={goBrief}
+        onCoverage={goCoverage}
+        onFollowing={goFollowing}
         now={now}
       />
-
-      <InfoModal open={infoOpen} onClose={() => setInfoOpen(false)} stats={payload.stats} />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
           <Radio size={14} />
           <span>{toast}</span>
-          <button type="button" className="toast-dismiss" onClick={() => setToast(null)} aria-label="Dismiss">
-            ×
-          </button>
+          <button type="button" className="toast-dismiss" onClick={() => setToast(null)} aria-label="Dismiss">×</button>
         </div>
       )}
     </div>
