@@ -1,0 +1,71 @@
+import { ArrowUpRight, Globe2 } from 'lucide-react';
+import { CATEGORY_META, CATEGORY_ORDER } from '../lib.js';
+import { MeridianMark } from './Bits.jsx';
+
+export default function Footer({ payload, onCategory, onAbout, onHome, now }) {
+  const stats = payload?.stats;
+  const year = now ? new Date(now).getFullYear() : new Date().getFullYear();
+  return (
+    <footer className="site-footer">
+      <div className="shell footer-top">
+        <div className="footer-brand">
+          <button type="button" className="brand footer-brand-button" onClick={onHome} aria-label="Meridian home">
+            <MeridianMark size={40} />
+            <span className="brand-copy">
+              <span className="brand-name">Meridian</span>
+              <span className="brand-tagline">World news, without the walls.</span>
+            </span>
+          </button>
+          <p>
+            A quieter way to read the world: one story, every angle, always a free way in.
+            Independent, reader-first, and refreshed around the clock.
+          </p>
+          <span className="footer-status">
+            <span className="live-dot" />
+            {stats ? `${stats.feedsOk} of ${stats.feedsTotal} feeds live` : 'Connecting to the wire'}
+          </span>
+        </div>
+
+        <div className="footer-col">
+          <h3>Sections</h3>
+          <ul>
+            {CATEGORY_ORDER.slice(0, 6).map((category) => (
+              <li key={category}>
+                <button type="button" onClick={() => onCategory(category)}>{CATEGORY_META[category].label}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="footer-col">
+          <h3>More desks</h3>
+          <ul>
+            {CATEGORY_ORDER.slice(6).map((category) => (
+              <li key={category}>
+                <button type="button" onClick={() => onCategory(category)}>{CATEGORY_META[category].label}</button>
+              </li>
+            ))}
+            <li><button type="button" onClick={onAbout}>About &amp; method</button></li>
+          </ul>
+        </div>
+
+        <div className="footer-col footer-stats">
+          <h3>The edition</h3>
+          <p><strong>{stats?.articles || '—'}</strong> articles scanned</p>
+          <p><strong>{stats?.stories || '—'}</strong> clustered stories</p>
+          <p><strong>{stats?.freeShare || '—'}%</strong> links paywall-free</p>
+          <a className="text-link" href="/api/status" target="_blank" rel="noreferrer">
+            Live source health <ArrowUpRight size={13} />
+          </a>
+        </div>
+      </div>
+
+      <div className="shell footer-bottom">
+        <span>© {year} Meridian. Headlines &amp; images belong to their publishers.</span>
+        <span className="footer-disclaimer">
+          <Globe2 size={12} /> Covering {stats?.sources || 0} outlets · refreshed every {Math.round((stats?.refreshMs || 180000) / 60000)} minutes
+        </span>
+      </div>
+    </footer>
+  );
+}

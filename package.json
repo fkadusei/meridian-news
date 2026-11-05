@@ -1,0 +1,36 @@
+{
+  "name": "meridian-news",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Meridian — world news, without the walls. A paywall-aware, Ground News-style aggregator with story clustering.",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "cf:login": "node scripts/cf.mjs login",
+    "cf:dev": "node scripts/cf.mjs dev --local --port 8790 --test-scheduled",
+    "cf:deploy": "pnpm build && node scripts/cf.mjs deploy",
+    "cf:seed": "node scripts/seed-cloudflare.mjs",
+    "cf:secret": "node scripts/cf.mjs secret put REFRESH_TOKEN",
+    "cf:whoami": "node scripts/cf.mjs whoami",
+    "cf:tail": "node scripts/cf.mjs tail --format pretty"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "fast-xml-parser": "^4.5.3",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "vite": "^6.0.7",
+    "vite-plugin-pwa": "^2.0.0",
+    "wrangler": "^4.157.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

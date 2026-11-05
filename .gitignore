@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.chrome/
+.env
+.env.local
+.DS_Store
+*.log
+coverage/
+.pnpm-store/
+.dev.vars
+.wrangler/
+.wrangler-home/
+.wrangler-dist/
+.seed/

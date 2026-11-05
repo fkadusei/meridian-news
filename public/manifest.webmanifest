@@ -1,0 +1,59 @@
+{
+  "id": "/",
+  "name": "Meridian — World News",
+  "short_name": "Meridian",
+  "description": "World news without the walls: live headlines from 190+ newsrooms, clustered across the political spectrum, always with a paywall-free way to read.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f4f1e9",
+  "theme_color": "#17150f",
+  "orientation": "any",
+  "lang": "en-US",
+  "dir": "ltr",
+  "categories": ["news", "magazines"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/home-wide.jpg",
+      "sizes": "1280x978",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Meridian front page with the top-headlines ticker"
+    },
+    {
+      "src": "/screenshots/home-mobile.jpg",
+      "sizes": "390x844",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Meridian on mobile"
+    }
+  ]
+}

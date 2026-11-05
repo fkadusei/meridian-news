@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meridian-news",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NEWS_KV",
+      "id": "b0ffa57ab4b648df821faa6bad3e3d20"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "meridian210.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.meridian210.com",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
