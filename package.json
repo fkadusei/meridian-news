@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Meridian — world news, without the walls. A paywall-aware, Ground News-style aggregator with story clustering.",
+  "description": "Meridian \u2014 world news, without the walls. A paywall-aware, Ground News-style aggregator with story clustering.",
   "scripts": {
     "dev": "concurrently -k -n api,web -c yellow,cyan \"node --watch server/index.js\" \"vite\"",
     "build": "vite build",
