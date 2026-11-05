@@ -76,6 +76,20 @@ export function categoryLabel(id) {
   return CATEGORY_META[id]?.label || 'News';
 }
 
+const REGION_GROUPS = {
+  us: 'americas',
+  uk: 'europe',
+};
+
+export function regionGroup(id) {
+  return REGION_GROUPS[id] || id;
+}
+
+export function regionMatches(region, group) {
+  if (region === group) return true;
+  return regionGroup(region) === group;
+}
+
 export function regionLabel(id) {
   return REGIONS.find((region) => region.id === id)?.label || REGION_LABELS[id] || 'Global';
 }

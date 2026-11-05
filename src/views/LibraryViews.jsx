@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Bookmark, SearchX, Sparkles } from 'lucide-react';
-import { CATEGORY_META, categoryLabel, regionLabel } from '../lib.js';
+import { CATEGORY_META, categoryLabel, regionLabel, regionMatches } from '../lib.js';
 import { REGIONS } from '../router.js';
 import { StoryCard } from '../components/Bits.jsx';
 import FollowButton from '../components/FollowButton.jsx';
@@ -24,7 +24,7 @@ export function SearchView({ query, results, total = 0, loading = false, onOpen,
 
   const filtered = useMemo(() => results.filter((story) => (
     (categoryFilter === 'all' || story.category === categoryFilter)
-    && (regionFilter === 'all' || story.region === regionFilter)
+    && (regionFilter === 'all' || regionMatches(story.region, regionFilter))
   )), [results, categoryFilter, regionFilter]);
 
   return (
@@ -131,7 +131,7 @@ export function FollowingView({ stories, following, onOpen, onHome, onTab, onTog
   const filtered = useMemo(() => {
     const matches = stories.filter((story) => (
       following.categories.includes(story.category)
-      || following.regions.includes(story.region)
+      || following.regions.some((region) => regionMatches(story.region, region))
       || story.sources.some((source) => following.sources.includes(source.id))
     ));
     return [...new Map(matches.map((story) => [story.id, story])).values()]

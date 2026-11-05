@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Radio, WifiOff } from 'lucide-react';
 import {
-  allStories, CATEGORY_META, searchStories,
+  allStories, CATEGORY_META, regionMatches, searchStories,
 } from './lib.js';
 import { readRoute, navigate, REGIONS } from './router.js';
 import { BootScreen } from './components/Loading.jsx';
@@ -319,7 +319,7 @@ export default function App() {
     [payload, route.id],
   );
   const regionStories = useMemo(
-    () => (route.type === 'region' ? stories.filter((entry) => entry.region === route.id) : []),
+    () => (route.type === 'region' ? stories.filter((entry) => regionMatches(entry.region, route.id)) : []),
     [stories, route.type, route.id],
   );
   const related = useMemo(() => {
