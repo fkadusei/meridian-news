@@ -82,6 +82,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [live, setLive] = useState('connecting');
+  const [refreshing, setRefreshing] = useState(false);
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   const [now, setNow] = useState(Date.now());
   const [toast, setToast] = useState(null);
@@ -125,6 +126,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // A killed overlay can leave body scroll locked on iOS.
+    document.body.classList.remove('drawer-open', 'modal-open');
     const goOnline = () => setOnline(true);
     const goOffline = () => setOnline(false);
     window.addEventListener('online', goOnline);
@@ -185,6 +188,46 @@ export default function App() {
     }
   }, [applyPayload]);
 
+  const hasPayload = Boolean(payload);
+
+  const refreshNow = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const previousGenerated = payloadRef.current?.generatedAt;
+      await pullLatest(true);
+      if (payloadRef.current?.generatedAt === previousGenerated) {
+        setToast('The edition is already up to date');
+      }
+      const registration = await navigator.serviceWorker?.getRegistration?.();
+      registration?.update?.().catch(() => {});
+    } finally {
+      window.setTimeout(() => setRefreshing(false), 700);
+    }
+  }, [pullLatest]);
+
+  // Refresh news (and check for a new app shell) when the app is resumed.
+  useEffect(() => {
+    if (!hasPayload) return undefined;
+    let lastCheck = 0;
+    const onForeground = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastCheck < 20_000) return;
+      lastCheck = Date.now();
+      pullLatest(false);
+      navigator.serviceWorker?.getRegistration?.()
+        .then((registration) => registration?.update?.())
+        .catch(() => {});
+    };
+    document.addEventListener('visibilitychange', onForeground);
+    window.addEventListener('focus', onForeground);
+    window.addEventListener('online', onForeground);
+    return () => {
+      document.removeEventListener('visibilitychange', onForeground);
+      window.removeEventListener('focus', onForeground);
+      window.removeEventListener('online', onForeground);
+    };
+  }, [hasPayload, pullLatest]);
+
   // Cold start: the Worker/API may still be assembling the first edition.
   useEffect(() => {
     let cancelled = false;
@@ -212,8 +255,6 @@ export default function App() {
     boot();
     return () => { cancelled = true; };
   }, [applyPayload]);
-
-  const hasPayload = Boolean(payload);
 
   // SSE on the local Express server; Cloudflare uses a 60s poll.
   useEffect(() => {

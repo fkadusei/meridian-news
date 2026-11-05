@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Bookmark, Info, Moon, Search, Sun, Unlock, X } from 'lucide-react';
+import { Bookmark, Info, Moon, RefreshCw, Search, Sun, Unlock, X } from 'lucide-react';
 import { CATEGORY_META, CATEGORY_ORDER, clockFor, longDate, timeAgo } from '../lib.js';
 import InstallApp from './InstallApp.jsx';
 import { LiveStatus, MeridianMark } from './Bits.jsx';
@@ -15,6 +15,8 @@ export default function Masthead({
   onSaved,
   onAbout,
   onBrief,
+  onRefresh,
+  refreshing = false,
   query,
   setQuery,
   searchOpen,
@@ -60,9 +62,22 @@ export default function Masthead({
             <span><strong>Tokyo</strong> {clockFor('Asia/Tokyo')}</span>
           </div>
           <div className="topbar-actions">
-            <button type="button" className="topbar-link" onClick={onBrief}>The Brief</button>
-            <button type="button" className="topbar-link" onClick={onAbout}>
-              <Info size={13} /> About &amp; method
+            <button type="button" className="topbar-link topbar-front" onClick={onHome}>
+              Front page
+            </button>
+            <button type="button" className="topbar-link topbar-brief" onClick={onBrief}>The Brief</button>
+            <button type="button" className="topbar-link topbar-about" onClick={onAbout} aria-label="About and method">
+              <Info size={13} /> <span>About &amp; method</span>
+            </button>
+            <button
+              type="button"
+              className="topbar-refresh"
+              onClick={onRefresh}
+              disabled={refreshing}
+              aria-label="Refresh the edition"
+              title="Refresh the edition"
+            >
+              <RefreshCw size={13} className={refreshing ? 'spin' : ''} />
             </button>
             <button
               type="button"

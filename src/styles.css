@@ -2653,7 +2653,6 @@ h1, h2, h3, h4, p { margin: 0; }
   .gap-strip { grid-template-columns: 1fr; gap: 18px; }
 }
 @media (max-width: 760px) {
-  .topbar-link:first-child { display: none; }
   .region-bar { margin-left: 0; margin-right: 0; padding-left: 18px; padding-right: 18px; }
   .since-visit { margin-top: 16px; }
   .story-page { padding-top: 20px; }
@@ -2723,3 +2722,24 @@ h1, h2, h3, h4, p { margin: 0; }
 .footer-refresh:disabled { opacity: 0.5; cursor: wait; }
 .footer-refresh .spin { animation: refreshSpin 1s linear infinite; }
 @keyframes refreshSpin { to { transform: rotate(360deg); } }
+.topbar-front { color: var(--band-ink); }
+.topbar-front:hover { color: #f3a488; }
+.topbar-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(244, 241, 233, 0.2);
+  border-radius: 50%;
+  color: var(--paper);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.topbar-refresh:hover { border-color: rgba(244, 241, 233, 0.6); background: rgba(244, 241, 233, 0.08); }
+.topbar-refresh:disabled { opacity: 0.55; cursor: wait; }
+.topbar-refresh .spin { animation: refreshSpin 1s linear infinite; }
+@media (max-width: 760px) {
+  .topbar-brief { display: none; }
+  .topbar-about span { display: none; }
+  .topbar-link { font-size: 8px; }
+}
