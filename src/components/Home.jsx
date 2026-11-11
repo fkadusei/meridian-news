@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, Clock3, Globe2, Sparkles, Unlock, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Clock3, Globe2, Sparkles, Unlock, X } from 'lucide-react';
 import { CATEGORY_META, categoryLabel, timeAgo } from '../lib.js';
 import { REGIONS } from '../router.js';
 import { SectionHeader, StoryCard } from './Bits.jsx';
@@ -111,21 +112,84 @@ function CoverageGaps({ stories, onOpen, onCoverage }) {
   );
 }
 
+const SECTION_SIZE = 6;
+const MORE_STEP = 12;
+
+// Each story appears once on the front page. Sections further down skip
+// anything already shown higher up, so scrolling always brings new stories.
+function planFrontPage({ sections, topStories, latest, mostCovered, insights }) {
+  const seen = new Set();
+  const take = (list, count) => {
+    const picked = [];
+    for (const story of list || []) {
+      if (picked.length >= count) break;
+      if (seen.has(story.id)) continue;
+      seen.add(story.id);
+      picked.push(story);
+    }
+    return picked;
+  };
+  const hero = take(topStories, 4);
+  (latest || []).slice(0, 5).forEach((story) => seen.add(story.id));
+  const covered = take(mostCovered, 8);
+  const gaps = take(insights?.gapStories, 3);
+  const plannedSections = (sections || [])
+    .map((section) => ({ ...section, picks: take(section.stories, SECTION_SIZE) }))
+    .filter((section) => section.picks.length > 0);
+  const more = [];
+  for (const section of sections || []) {
+    for (const story of section.stories || []) {
+      if (!seen.has(story.id)) { seen.add(story.id); more.push(story); }
+    }
+  }
+  more.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  return { hero, covered, gaps, sections: plannedSections, more };
+}
+
+function MoreStories({ stories, onOpen }) {
+  const [shown, setShown] = useState(MORE_STEP);
+  if (!stories.length) return null;
+  return (
+    <section className="news-section more-stories" aria-labelledby="more-stories-title">
+      <header className="section-head">
+        <div className="section-head-left">
+          <span className="section-rule" aria-hidden="true" />
+          <h2 id="more-stories-title">More news</h2>
+          <span className="section-count">{stories.length} more stories, newest first</span>
+        </div>
+      </header>
+      <div className="grid-3">
+        {stories.slice(0, shown).map((story) => (
+          <StoryCard key={story.id} story={story} onOpen={onOpen} />
+        ))}
+      </div>
+      {shown < stories.length && (
+        <div className="more-stories-foot">
+          <button type="button" className="button button-ghost" onClick={() => setShown((count) => count + MORE_STEP)}>
+            Show more stories <ChevronDown size={15} />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Home({ payload, onOpen, onCategory, onAbout, now, onRegion, onCoverage, onBrief, since, onDismissSince }) {
-  const { sections, topStories, latest, mostCovered, stats, insights } = payload;
+  const { latest, stats } = payload;
+  const plan = useMemo(() => planFrontPage(payload), [payload]);
   return (
     <>
       <SinceLastVisit since={since} onOpen={onOpen} onDismiss={onDismissSince} now={now} />
       <RegionBar onRegion={onRegion} onBrief={onBrief} onCoverage={onCoverage} />
-      <Hero topStories={topStories} latest={latest} stats={stats} onOpen={onOpen} onAbout={onCoverage} now={now} />
-      <MostCovered stories={mostCovered} now={now} onOpen={onOpen} />
-      {insights?.gapStories?.length > 0 && (
-        <CoverageGaps stories={insights.gapStories} onOpen={onOpen} onCoverage={onCoverage} />
+      <Hero topStories={plan.hero} latest={latest} stats={stats} onOpen={onOpen} onAbout={onCoverage} now={now} />
+      <MostCovered stories={plan.covered} now={now} onOpen={onOpen} />
+      {plan.gaps.length > 0 && (
+        <CoverageGaps stories={plan.gaps} onOpen={onOpen} onCoverage={onCoverage} />
       )}
       <ManifestoBand stats={stats} onAbout={onAbout} />
 
       <div className="shell sections">
-        {sections.map((section) => (
+        {plan.sections.map((section) => (
           <section className="news-section" key={section.id} aria-labelledby={`section-${section.id}`}>
             <SectionHeader
               category={section.id}
@@ -134,12 +198,13 @@ export default function Home({ payload, onOpen, onCategory, onAbout, now, onRegi
               onViewAll={() => onCategory(section.id)}
             />
             <div className="grid-3">
-              {section.stories.slice(0, 3).map((story) => (
+              {section.picks.map((story) => (
                 <StoryCard key={story.id} story={story} onOpen={onOpen} />
               ))}
             </div>
           </section>
         ))}
+        <MoreStories stories={plan.more} onOpen={onOpen} />
       </div>
     </>
   );

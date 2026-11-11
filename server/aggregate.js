@@ -183,7 +183,7 @@ export async function aggregateNews() {
   const mostCovered = [...stories]
     .filter((story) => story.sourceCount > 1)
     .sort((a, b) => b.sourceCount - a.sourceCount || b.score - a.score)
-    .slice(0, 8);
+    .slice(0, 16); // the front page skips any already shown above and keeps 8
 
   const topStories = diversify(
     stories.filter((story) => story.sourceCount >= 2 || story.image).slice(0, 60),
@@ -198,7 +198,7 @@ export async function aggregateNews() {
     return {
       ...category,
       count: categoryStories.length,
-      stories: diversify(categoryStories, 14, 3),
+      stories: diversify(categoryStories, 40, 3),
     };
   }).filter((section) => section.stories.length > 0);
 
