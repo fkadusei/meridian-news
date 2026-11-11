@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Radio, WifiOff } from 'lucide-react';
+import { Radio, RefreshCw, WifiOff } from 'lucide-react';
+import { refreshApp } from './pwa.js';
 import {
   allStories, CATEGORY_META, regionMatches, searchStories,
 } from './lib.js';
@@ -190,22 +191,58 @@ export default function App() {
 
   const hasPayload = Boolean(payload);
 
-  // The refresh button reloads the page, so readers see a real refresh: the
-  // newest edition (the Worker rebuilds it every five minutes) and, if one
-  // was deployed, the newest version of the app.
-  const refreshNow = useCallback(async () => {
+  // The refresh button (and pulling the page down on a phone) does the same
+  // full refresh as the footer's "Refresh app": clear the cached app shell and
+  // reload, so readers always get the newest edition and app version.
+  const refreshNow = useCallback(() => {
     setRefreshing(true);
-    try {
-      const registration = await navigator.serviceWorker?.getRegistration?.();
-      await Promise.race([
-        registration?.update?.() || Promise.resolve(),
-        new Promise((resolve) => window.setTimeout(resolve, 1500)),
-      ]);
-    } catch {
-      // A failed update check never blocks the reload.
-    }
-    window.location.reload();
+    refreshApp();
   }, []);
+
+  // Pull to refresh on touch screens: drag down from the very top of the page.
+  const [pull, setPull] = useState(0);
+  useEffect(() => {
+    const THRESHOLD = 80;
+    let startY = null;
+    let distance = 0;
+    const onStart = (event) => {
+      if (window.scrollY > 0 || event.touches.length !== 1 || document.querySelector('dialog[open], .modal-root')) {
+        startY = null;
+        return;
+      }
+      startY = event.touches[0].clientY;
+      distance = 0;
+    };
+    const onMove = (event) => {
+      if (startY == null) return;
+      distance = event.touches[0].clientY - startY;
+      if (window.scrollY > 0 || distance <= 0) {
+        setPull(0);
+        return;
+      }
+      setPull(Math.min(distance * 0.5, THRESHOLD + 20));
+    };
+    const onEnd = () => {
+      if (startY != null && distance * 0.5 >= THRESHOLD && window.scrollY <= 0) {
+        setPull(THRESHOLD);
+        refreshNow();
+      } else {
+        setPull(0);
+      }
+      startY = null;
+      distance = 0;
+    };
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onEnd, { passive: true });
+    window.addEventListener('touchcancel', onEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onEnd);
+      window.removeEventListener('touchcancel', onEnd);
+    };
+  }, [refreshNow]);
 
   // Refresh news (and check for a new app shell) when the app is resumed.
   useEffect(() => {
@@ -599,6 +636,8 @@ export default function App() {
         onSaved={goSaved}
         onAbout={goAbout}
         onBrief={goBrief}
+        onRefresh={refreshNow}
+        refreshing={refreshing}
         query={query}
         setQuery={setQuery}
         searchOpen={searchOpen}
@@ -628,6 +667,17 @@ export default function App() {
         now={now}
       />
 
+      {(pull > 0 || refreshing) && (
+        <div
+          className={`ptr ${refreshing ? 'is-refreshing' : 'is-pulling'} ${pull >= 80 ? 'is-ready' : ''}`}
+          style={refreshing ? undefined : { transform: `translate(-50%, ${Math.round(pull - 46)}px)` }}
+          role="status"
+          aria-live="polite"
+        >
+          <RefreshCw size={13} className={refreshing ? 'spin' : ''} style={refreshing ? undefined : { transform: `rotate(${Math.round(pull * 3)}deg)` }} />
+          {refreshing ? 'Refreshing…' : pull >= 80 ? 'Release to refresh' : 'Pull to refresh'}
+        </div>
+      )}
       {toast && (
         <div className="toast" role="status" aria-live="polite">
           <Radio size={14} />

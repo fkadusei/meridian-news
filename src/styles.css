@@ -63,6 +63,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Meridian draws its own pull-to-refresh, so the browser's is turned off. */
+  overscroll-behavior-y: contain;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -2097,14 +2099,13 @@ h1, h2, h3, h4, p { margin: 0; }
 
   .ticker-inner { height: 38px; }
   .ticker-label { font-size: 7px; padding-right: 10px; margin-right: 12px; gap: 5px; }
-  .ticker-viewport { overflow-x: auto; scrollbar-width: none; mask-image: none; -webkit-mask-image: none; }
-  .ticker-viewport::-webkit-scrollbar { display: none; }
-  .ticker-track { animation: none !important; }
-  .ticker-group[aria-hidden='true'] { display: none; }
   .ticker-item { height: 38px; padding-left: 12px; gap: 6px; }
   .ticker-title { font-size: 11.5px; }
-  .ticker-meta, .ticker-sep { display: none; }
-  .ticker-pause { display: none; }
+  .ticker-meta { display: none; }
+  /* A tap on a phone leaves :hover stuck, which would freeze the crawl; only
+     the pause button pauses it here. */
+  .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: running; }
+  .ticker-viewport.is-paused .ticker-track { animation-play-state: paused; }
   .skeleton-hero { grid-template-columns: 1fr; }
   .skeleton-grid { grid-template-columns: 1fr; }
   .skeleton-grid .skeleton-card:nth-child(n + 2) { display: none; }
@@ -2764,3 +2765,30 @@ h1, h2, h3, h4, p { margin: 0; }
   .topbar-about span { display: none; }
   .topbar-link { font-size: 8px; }
 }
+
+/* ——— Pull to refresh (touch screens) ——— */
+.ptr {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 250;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  transform: translate(-50%, -60px);
+  transition: transform 0.15s ease-out, opacity 0.15s;
+  opacity: 0;
+}
+.ptr.is-pulling { transition: none; opacity: 1; }
+.ptr.is-ready svg, .ptr.is-refreshing svg { color: var(--accent); }
+.ptr.is-refreshing { opacity: 1; transform: translate(-50%, calc(14px + env(safe-area-inset-top))); }
