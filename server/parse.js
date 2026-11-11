@@ -133,7 +133,57 @@ function imageFromHtml(html) {
   return /^https?:\/\//i.test(url) ? url : null;
 }
 
+const SMALL_PX = 400;
+
+/**
+ * Swap feed thumbnails for larger renditions where the CDN's URL scheme makes
+ * that safe (BBC, WordPress, unsigned width params).
+ */
+export function upgradeImage(raw) {
+  if (!raw) return raw;
+  let url = raw;
+  // BBC ichef: /ace/standard/240/… → /ace/standard/1024/…
+  url = url.replace(/(ichef\.bbci\.co\.uk\/(?:ace\/)?(?:standard|news|branded_news|ws)\/)(\d{2,3})\//, (m, pre, w) => (Number(w) < 800 ? `${pre}1024/` : m));
+  // WordPress resized copies: photo-150x150.jpg → photo.jpg (the original upload)
+  url = url.replace(/-(\d{2,4})x(\d{2,4})(\.(?:jpe?g|png|webp))(\?|$)/i, (m, w, h, ext, tail) => (Number(w) < 800 ? `${ext}${tail}` : m));
+  // Unsigned width/height query params (signed URLs, e.g. ?s=…, would break)
+  if (!/[?&](s|sig|signature|token)=/i.test(url)) {
+    url = url.replace(/([?&](?:w|width))=(\d{2,3})(?=&|$)/i, (m, key, w) => (Number(w) < 800 ? `${key}=1200` : m));
+    url = url.replace(/([?&](?:h|height))=(\d{2,3})(?=&|$)/i, () => '');
+  }
+  return url;
+}
+
+/** True when the URL itself says the image is a small thumbnail. */
+export function isLowResImage(url) {
+  if (!url) return false;
+  const pair = url.match(/[\/_-](\d{2,4})x(\d{2,4})(?:[\/._-]|$)/);
+  if (pair && Math.max(Number(pair[1]), Number(pair[2])) < SMALL_PX) return true;
+  const width = url.match(/[?&](?:w|width)=(\d{2,4})(?:&|$)/i);
+  if (width && Number(width[1]) < SMALL_PX) return true;
+  return false;
+}
+
+function largestMedia(value) {
+  const list = Array.isArray(value) ? value : value ? [value] : [];
+  let best = null;
+  let bestWidth = -1;
+  for (const entry of list) {
+    const url = firstUrl(entry);
+    if (!url) continue;
+    const width = Number(entry?.['@_width'] || 0);
+    if (width > bestWidth) {
+      best = url;
+      bestWidth = width;
+    }
+  }
+  return best;
+}
+
 function extractImage(item) {
+  // Prefer full-size media over thumbnails; pick the widest rendition offered.
+  const full = largestMedia(item.content) || largestMedia(item.group?.content);
+  if (full && /\.(jpe?g|png|webp|avif)(\?|$)|image/i.test(full) && !isLowResImage(upgradeImage(full))) return full;
   const mediaCandidates = [
     item.thumbnail,
     item.content,
@@ -225,7 +275,7 @@ export function normalizeItem(item, feed, source, now = Date.now()) {
   const summary = cleanSummaryText(cleanText(rawSummary)).slice(0, 320);
   let image = extractImage(item);
   if (image) {
-    image = decodeEntities(image).replace(/^\/\//, 'https://');
+    image = upgradeImage(decodeEntities(image).replace(/^\/\//, 'https://'));
     if (!/^https?:\/\//i.test(image)) image = null;
   }
   const { date, parsed } = extractDate(item, now);

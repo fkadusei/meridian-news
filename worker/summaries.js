@@ -7,7 +7,8 @@
 // Cost safety: a hard daily spending cap (SUMMARY_DAILY_CAP_USD, default $1)
 // and a per-run limit. Summaries are cached in one KV record keyed by article
 // id, so a story keeps its summary as new outlets join it. With no
-// ANTHROPIC_API_KEY secret the site simply keeps the outlet blurbs.
+// ANTHROPIC_API_KEY secret the site simply keeps the outlet blurbs. Keys that
+// aren't scoped to a workspace also need ANTHROPIC_WORKSPACE_ID.
 
 const MODEL = 'claude-haiku-5-5';
 const PRICE_IN = 0.10 / 1e6;
@@ -43,14 +44,17 @@ function storyPrompt(story) {
   return `Reports about one news story:\n\n${lines.join('\n')}\n\nWrite the summary.`;
 }
 
-async function summarize(apiKey, story) {
+async function summarize(apiKey, story, workspaceId) {
+  const headers = {
+    'x-api-key': apiKey,
+    'anthropic-version': '2023-06-01',
+    'content-type': 'application/json',
+  };
+  // Keys that aren't scoped to a workspace must name one on every request.
+  if (workspaceId) headers['anthropic-workspace-id'] = workspaceId;
   const response = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
+    headers,
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 200,
@@ -134,7 +138,7 @@ export async function applySummaries(env, stories) {
         const story = queue[index];
         index += 1;
         try {
-          const { text, cost } = await summarize(apiKey, story);
+          const { text, cost } = await summarize(apiKey, story, env.ANTHROPIC_WORKSPACE_ID);
           store.spend.usd += cost;
           stats.costUsd += cost;
           if (text.length < 40) continue;

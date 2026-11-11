@@ -152,7 +152,7 @@ export async function aggregateNews() {
 
   // Specialist desks often omit feed artwork; fetch Open Graph images for the
   // stories that will actually be shown, capped and cached per refresh.
-  const enriched = await enrichStoryImages(stories, 50);
+  const enriched = await enrichStoryImages(stories, 80);
   if (enriched) console.log(`[meridian] enriched ${enriched} story images`);
 
   for (const story of stories) {
