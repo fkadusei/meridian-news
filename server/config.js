@@ -1,12 +1,16 @@
 /**
  * Meridian source directory.
  *
- * `bias` is an approximate editorial lean used only for the coverage spectrum
- * visualisation. Ratings are adapted from publicly documented AllSides /
- * Ad Fontes style ratings and are illustrative, not authoritative.
+ * Meridian only lists outlets anyone can read without a subscription, so every
+ * entry is `paywall: 'free'`. Paywalled and metered outlets were removed in
+ * November 2026; don't add them back.
  *
- * `paywall`: "free" | "metered" | "paywalled"
+ * `bias` is the outlet's lean on a five-point US scale. Meridian's own rating,
+ * owner tag and one-line reason for each outlet live in ./ratings.js, which
+ * is applied at the bottom of this file and overrides `bias` where it differs.
  */
+
+import { applyRatings } from './ratings.js';
 
 export const SOURCES = {
   bbc: { name: 'BBC News', site: 'https://www.bbc.com/news', bias: 'center', paywall: 'free' },
@@ -37,18 +41,13 @@ export const SOURCES = {
   euronews: { name: 'Euronews', site: 'https://www.euronews.com', bias: 'center', paywall: 'free' },
   politicoeu: { name: 'Politico Europe', site: 'https://www.politico.eu', bias: 'center', paywall: 'free' },
   euractiv: { name: 'Euractiv', site: 'https://www.euractiv.com', bias: 'center', paywall: 'free' },
-  lemonde: { name: 'Le Monde', site: 'https://www.lemonde.fr/en/', bias: 'center', paywall: 'metered' },
-  spiegel: { name: 'Der Spiegel', site: 'https://www.spiegel.de/international', bias: 'center', paywall: 'metered' },
   elpais: { name: 'El País', site: 'https://english.elpais.com', bias: 'center', paywall: 'free' },
   mercopress: { name: 'MercoPress', site: 'https://en.mercopress.com', bias: 'center', paywall: 'free' },
   batimes: { name: 'Buenos Aires Times', site: 'https://www.batimes.com.ar', bias: 'center', paywall: 'free' },
   rfi: { name: 'RFI', site: 'https://www.rfi.fr/en/', bias: 'center', paywall: 'free' },
-  nyt: { name: 'The New York Times', site: 'https://www.nytimes.com', bias: 'lean-left', paywall: 'paywalled' },
-  wsj: { name: 'The Wall Street Journal', site: 'https://www.wsj.com', bias: 'lean-right', paywall: 'paywalled' },
   politico: { name: 'Politico', site: 'https://www.politico.com', bias: 'lean-left', paywall: 'free' },
   thehill: { name: 'The Hill', site: 'https://thehill.com', bias: 'center', paywall: 'free' },
   fox: { name: 'Fox News', site: 'https://www.foxnews.com', bias: 'right', paywall: 'free' },
-  nationalreview: { name: 'National Review', site: 'https://www.nationalreview.com', bias: 'right', paywall: 'metered' },
   reason: { name: 'Reason', site: 'https://reason.com', bias: 'lean-right', paywall: 'free' },
   washingtonexaminer: { name: 'Washington Examiner', site: 'https://www.washingtonexaminer.com', bias: 'right', paywall: 'free' },
   motherjones: { name: 'Mother Jones', site: 'https://www.motherjones.com', bias: 'left', paywall: 'free' },
@@ -59,14 +58,12 @@ export const SOURCES = {
   cnbc: { name: 'CNBC', site: 'https://www.cnbc.com', bias: 'center', paywall: 'free' },
   fortune: { name: 'Fortune', site: 'https://fortune.com', bias: 'center', paywall: 'free' },
   forbes: { name: 'Forbes', site: 'https://www.forbes.com', bias: 'center', paywall: 'free' },
-  businessinsider: { name: 'Business Insider', site: 'https://www.businessinsider.com', bias: 'center', paywall: 'metered' },
   qz: { name: 'Quartz', site: 'https://qz.com', bias: 'center', paywall: 'free' },
   fastcompany: { name: 'Fast Company', site: 'https://www.fastcompany.com', bias: 'center', paywall: 'free' },
   verge: { name: 'The Verge', site: 'https://www.theverge.com', bias: 'lean-left', paywall: 'free' },
   techcrunch: { name: 'TechCrunch', site: 'https://techcrunch.com', bias: 'center', paywall: 'free' },
   arstechnica: { name: 'Ars Technica', site: 'https://arstechnica.com', bias: 'center', paywall: 'free' },
   engadget: { name: 'Engadget', site: 'https://www.engadget.com', bias: 'center', paywall: 'free' },
-  wired: { name: 'WIRED', site: 'https://www.wired.com', bias: 'lean-left', paywall: 'paywalled' },
   theregister: { name: 'The Register', site: 'https://www.theregister.com', bias: 'center', paywall: 'free' },
   restofworld: { name: 'Rest of World', site: 'https://restofworld.org', bias: 'center', paywall: 'free' },
   nine5mac: { name: '9to5Mac', site: 'https://9to5mac.com', bias: 'center', paywall: 'free' },
@@ -76,10 +73,8 @@ export const SOURCES = {
   sciencedaily: { name: 'ScienceDaily', site: 'https://www.sciencedaily.com', bias: 'center', paywall: 'free' },
   phys: { name: 'Phys.org', site: 'https://phys.org', bias: 'center', paywall: 'free' },
   space: { name: 'Space.com', site: 'https://www.space.com', bias: 'center', paywall: 'free' },
-  nature: { name: 'Nature', site: 'https://www.nature.com', bias: 'center', paywall: 'paywalled' },
   quanta: { name: 'Quanta Magazine', site: 'https://www.quantamagazine.org', bias: 'center', paywall: 'free' },
   nasa: { name: 'NASA', site: 'https://www.nasa.gov', bias: 'center', paywall: 'free' },
-  newscientist: { name: 'New Scientist', site: 'https://www.newscientist.com', bias: 'center', paywall: 'metered' },
   kff: { name: 'KFF Health News', site: 'https://kffhealthnews.org', bias: 'lean-left', paywall: 'free' },
   medicalxpress: { name: 'Medical Xpress', site: 'https://medicalxpress.com', bias: 'center', paywall: 'free' },
   who: { name: 'WHO', site: 'https://www.who.int', bias: 'center', paywall: 'free' },
@@ -130,23 +125,13 @@ export const SOURCES = {
   almonitor: { name: 'Al-Monitor', site: 'https://www.al-monitor.com', bias: 'center', paywall: 'free' },
   iranintl: { name: 'Iran International', site: 'https://www.iranintl.com', bias: 'center', paywall: 'free' },
   euobserver: { name: 'EUobserver', site: 'https://euobserver.com', bias: 'center', paywall: 'free' },
-  foreignpolicy: { name: 'Foreign Policy', site: 'https://foreignpolicy.com', bias: 'center', paywall: 'metered' },
-  theatlantic: { name: 'The Atlantic', site: 'https://www.theatlantic.com', bias: 'lean-left', paywall: 'paywalled' },
-  ft: { name: 'Financial Times', site: 'https://www.ft.com', bias: 'center', paywall: 'paywalled' },
-  economist: { name: 'The Economist', site: 'https://www.economist.com', bias: 'center', paywall: 'paywalled' },
-  bloomberg: { name: 'Bloomberg', site: 'https://www.bloomberg.com', bias: 'center', paywall: 'paywalled' },
   marketwatch: { name: 'MarketWatch', site: 'https://www.marketwatch.com', bias: 'center', paywall: 'free' },
-  mittr: { name: 'MIT Technology Review', site: 'https://www.technologyreview.com', bias: 'lean-left', paywall: 'metered' },
   zdnet: { name: 'ZDNET', site: 'https://www.zdnet.com', bias: 'center', paywall: 'free' },
-  sciencemag: { name: 'Science', site: 'https://www.science.org', bias: 'center', paywall: 'metered' },
   theconversation: { name: 'The Conversation', site: 'https://theconversation.com', bias: 'center', paywall: 'free' },
   statnews: { name: 'STAT', site: 'https://www.statnews.com', bias: 'center', paywall: 'free' },
   billboard: { name: 'Billboard', site: 'https://www.billboard.com', bias: 'center', paywall: 'free' },
   climatehomenews: { name: 'Climate Home News', site: 'https://www.climatechangenews.com', bias: 'center', paywall: 'free' },
-  time: { name: 'TIME', site: 'https://time.com', bias: 'lean-left', paywall: 'metered' },
-  smh: { name: 'The Sydney Morning Herald', site: 'https://www.smh.com.au', bias: 'center', paywall: 'metered' },
   jacobin: { name: 'Jacobin', site: 'https://jacobin.com', bias: 'left', paywall: 'free' },
-  scmp: { name: 'South China Morning Post', site: 'https://www.scmp.com', bias: 'lean-left', paywall: 'metered' },
   housingwire: { name: 'HousingWire', site: 'https://www.housingwire.com', bias: 'center', paywall: 'free' },
   commercialobserver: { name: 'Commercial Observer', site: 'https://commercialobserver.com', bias: 'center', paywall: 'free' },
   bisnow: { name: 'Bisnow', site: 'https://www.bisnow.com', bias: 'center', paywall: 'free' },
@@ -156,7 +141,6 @@ export const SOURCES = {
   registrysf: { name: 'The Registry', site: 'https://www.theregistrysf.com', bias: 'center', paywall: 'free' },
   nasdaq: { name: 'Nasdaq', site: 'https://www.nasdaq.com', bias: 'center', paywall: 'free' },
   coindesk: { name: 'CoinDesk', site: 'https://www.coindesk.com', bias: 'center', paywall: 'free' },
-  seekingalpha: { name: 'Seeking Alpha', site: 'https://seekingalpha.com', bias: 'center', paywall: 'metered' },
   motleyfool: { name: 'The Motley Fool', site: 'https://www.fool.com', bias: 'center', paywall: 'free' },
   investing: { name: 'Investing.com', site: 'https://www.investing.com', bias: 'center', paywall: 'free' },
   benzinga: { name: 'Benzinga', site: 'https://www.benzinga.com', bias: 'center', paywall: 'free' },
@@ -168,15 +152,36 @@ export const SOURCES = {
   stereogum: { name: 'Stereogum', site: 'https://www.stereogum.com', bias: 'lean-left', paywall: 'free' },
   nme: { name: 'NME', site: 'https://www.nme.com', bias: 'lean-left', paywall: 'free' },
   slashfilm: { name: '/Film', site: 'https://www.slashfilm.com', bias: 'center', paywall: 'free' },
-  lithub: { name: 'Literary Hub', site: 'https://lithub.com', bias: 'lean-left', paywall: 'free' },  washingtontimes: { name: 'The Washington Times', site: 'https://www.washingtontimes.com', bias: 'lean-right', paywall: 'free' },
+  lithub: { name: 'Literary Hub', site: 'https://lithub.com', bias: 'lean-left', paywall: 'free' },
+  washingtontimes: { name: 'The Washington Times', site: 'https://www.washingtontimes.com', bias: 'lean-right', paywall: 'free' },
   freebeacon: { name: 'Washington Free Beacon', site: 'https://freebeacon.com', bias: 'right', paywall: 'free' },
   federalist: { name: 'The Federalist', site: 'https://thefederalist.com', bias: 'right', paywall: 'free' },
   dailycaller: { name: 'The Daily Caller', site: 'https://dailycaller.com', bias: 'right', paywall: 'free' },
   americanconservative: { name: 'The American Conservative', site: 'https://www.theamericanconservative.com', bias: 'lean-right', paywall: 'free' },
-  dispatch: { name: 'The Dispatch', site: 'https://thedispatch.com', bias: 'lean-right', paywall: 'metered' },
-  commentary: { name: 'Commentary', site: 'https://www.commentary.org', bias: 'right', paywall: 'metered' },
   firstthings: { name: 'First Things', site: 'https://www.firstthings.com', bias: 'lean-right', paywall: 'free' },
   spectator: { name: 'The Spectator', site: 'https://spectator.org', bias: 'lean-right', paywall: 'free' },
+
+  // ——— Added 2026-11: balance pass (free outlets only) ———
+  pbs: { name: 'PBS News', site: 'https://www.pbs.org/newshour', bias: 'center', paywall: 'free' },
+  cbsnews: { name: 'CBS News', site: 'https://www.cbsnews.com', bias: 'lean-left', paywall: 'free' },
+  abcnews: { name: 'ABC News', site: 'https://abcnews.go.com', bias: 'lean-left', paywall: 'free' },
+  nbcnews: { name: 'NBC News', site: 'https://www.nbcnews.com', bias: 'lean-left', paywall: 'free' },
+  dailywire: { name: 'The Daily Wire', site: 'https://www.dailywire.com', bias: 'right', paywall: 'free' },
+  theblaze: { name: 'TheBlaze', site: 'https://www.theblaze.com', bias: 'right', paywall: 'free' },
+  dailysignal: { name: 'The Daily Signal', site: 'https://www.dailysignal.com', bias: 'right', paywall: 'free' },
+  newsmax: { name: 'Newsmax', site: 'https://www.newsmax.com', bias: 'right', paywall: 'free' },
+  dailymail: { name: 'Daily Mail', site: 'https://www.dailymail.co.uk', bias: 'lean-right', paywall: 'free' },
+  thesun: { name: 'The Sun', site: 'https://www.thesun.co.uk', bias: 'lean-right', paywall: 'free' },
+  express: { name: 'Daily Express', site: 'https://www.express.co.uk', bias: 'lean-right', paywall: 'free' },
+  gbnews: { name: 'GB News', site: 'https://www.gbnews.com', bias: 'right', paywall: 'free' },
+  torontosun: { name: 'Toronto Sun', site: 'https://torontosun.com', bias: 'lean-right', paywall: 'free' },
+  israelhayom: { name: 'Israel Hayom', site: 'https://www.israelhayom.com', bias: 'lean-right', paywall: 'free' },
+  yonhap: { name: 'Yonhap News Agency', site: 'https://en.yna.co.kr', bias: 'center', paywall: 'free' },
+  hindustantimes: { name: 'Hindustan Times', site: 'https://www.hindustantimes.com', bias: 'center', paywall: 'free' },
+  mg: { name: 'Mail & Guardian', site: 'https://mg.co.za', bias: 'lean-left', paywall: 'free' },
+  mexiconewsdaily: { name: 'Mexico News Daily', site: 'https://mexiconewsdaily.com', bias: 'center', paywall: 'free' },
+  riotimes: { name: 'The Rio Times', site: 'https://www.riotimesonline.com', bias: 'center', paywall: 'free' },
+  ticotimes: { name: 'The Tico Times', site: 'https://ticotimes.net', bias: 'center', paywall: 'free' },
 };
 
 /**
@@ -199,7 +204,6 @@ export const FEEDS = [
   { id: 'semafor', source: 'semafor', url: 'https://www.semafor.com/rss.xml', category: 'world', region: 'global', priority: 7 },
   { id: 'un-news', source: 'unnews', url: 'https://news.un.org/feed/subscribe/en/news/all/rss.xml', category: 'world', region: 'global', priority: 6 },
   { id: 'globalvoices', source: 'globalvoices', url: 'https://globalvoices.org/feed/', category: 'world', region: 'global', priority: 5 },
-  { id: 'nyt-world', source: 'nyt', url: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml', category: 'world', region: 'global', priority: 9 },
 
   // ——— Africa ———
   { id: 'bbc-africa', source: 'bbc', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml', category: 'world', region: 'africa', priority: 8 },
@@ -224,8 +228,6 @@ export const FEEDS = [
   { id: 'euronews', source: 'euronews', url: 'https://www.euronews.com/rss?level=theme&name=news', category: 'world', region: 'europe', priority: 6 },
   { id: 'politico-eu', source: 'politicoeu', url: 'https://www.politico.eu/feed/', category: 'world', region: 'europe', priority: 6 },
   { id: 'euractiv', source: 'euractiv', url: 'https://www.euractiv.com/feed/', category: 'world', region: 'europe', priority: 5 },
-  { id: 'lemonde', source: 'lemonde', url: 'https://www.lemonde.fr/en/rss/une.xml', category: 'world', region: 'europe', priority: 6 },
-  { id: 'spiegel', source: 'spiegel', url: 'https://www.spiegel.de/international/index.rss', category: 'world', region: 'europe', priority: 5 },
   { id: 'elpais', source: 'elpais', url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/english.elpais.com/portada', category: 'world', region: 'europe', priority: 5 },
   { id: 'rfi', source: 'rfi', url: 'https://www.rfi.fr/en/rss', category: 'world', region: 'europe', priority: 5 },
 
@@ -248,7 +250,6 @@ export const FEEDS = [
   { id: 'guardian-politics', source: 'guardian', url: 'https://www.theguardian.com/politics/rss', category: 'politics', region: 'uk', priority: 7 },
   { id: 'bbc-politics', source: 'bbc', url: 'https://feeds.bbci.co.uk/news/politics/rss.xml', category: 'politics', region: 'uk', priority: 7 },
   { id: 'fox', source: 'fox', url: 'https://moxie.foxnews.com/google-publisher/latest.xml', category: 'politics', region: 'us', priority: 5 },
-  { id: 'nationalreview', source: 'nationalreview', url: 'https://www.nationalreview.com/feed/', category: 'politics', region: 'us', priority: 4 },
   { id: 'reason', source: 'reason', url: 'https://reason.com/feed/', category: 'politics', region: 'us', priority: 4 },
   { id: 'washingtonexaminer', source: 'washingtonexaminer', url: 'https://www.washingtonexaminer.com/feed', category: 'politics', region: 'us', priority: 4 },
   { id: 'motherjones', source: 'motherjones', url: 'https://www.motherjones.com/feed/', category: 'politics', region: 'us', priority: 4 },
@@ -263,7 +264,6 @@ export const FEEDS = [
   { id: 'cnbc', source: 'cnbc', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html', category: 'business', region: 'us', priority: 7 },
   { id: 'fortune', source: 'fortune', url: 'https://fortune.com/feed/', category: 'business', region: 'us', priority: 5 },
   { id: 'forbes', source: 'forbes', url: 'https://www.forbes.com/business/feed/', category: 'business', region: 'us', priority: 5 },
-  { id: 'businessinsider', source: 'businessinsider', url: 'https://www.businessinsider.com/rss', category: 'business', region: 'us', priority: 5 },
   { id: 'qz', source: 'qz', url: 'https://qz.com/rss', category: 'business', region: 'global', priority: 4 },
   { id: 'fastcompany', source: 'fastcompany', url: 'https://www.fastcompany.com/rss', category: 'business', region: 'us', priority: 4 },
 
@@ -272,7 +272,6 @@ export const FEEDS = [
   { id: 'techcrunch', source: 'techcrunch', url: 'https://techcrunch.com/feed/', category: 'technology', region: 'global', priority: 7 },
   { id: 'ars', source: 'arstechnica', url: 'https://feeds.arstechnica.com/arstechnica/index', category: 'technology', region: 'us', priority: 7 },
   { id: 'engadget', source: 'engadget', url: 'https://www.engadget.com/rss.xml', category: 'technology', region: 'us', priority: 6 },
-  { id: 'wired', source: 'wired', url: 'https://www.wired.com/feed/rss', category: 'technology', region: 'us', priority: 6 },
   { id: 'theregister', source: 'theregister', url: 'https://www.theregister.com/headlines.atom', category: 'technology', region: 'uk', priority: 5 },
   { id: 'restofworld', source: 'restofworld', url: 'https://restofworld.org/feed/latest/', category: 'technology', region: 'global', priority: 5 },
   { id: 'nine5mac', source: 'nine5mac', url: 'https://9to5mac.com/feed/', category: 'technology', region: 'us', priority: 4 },
@@ -286,10 +285,8 @@ export const FEEDS = [
   { id: 'sciencedaily', source: 'sciencedaily', url: 'https://www.sciencedaily.com/rss/all.xml', category: 'science', region: 'global', priority: 5 },
   { id: 'phys', source: 'phys', url: 'https://phys.org/rss-feed/', category: 'science', region: 'global', priority: 5 },
   { id: 'space', source: 'space', url: 'https://www.space.com/feeds/all', category: 'science', region: 'global', priority: 5 },
-  { id: 'nature', source: 'nature', url: 'https://www.nature.com/nature.rss', category: 'science', region: 'global', priority: 5 },
   { id: 'quanta', source: 'quanta', url: 'https://api.quantamagazine.org/feed/', category: 'science', region: 'us', priority: 4 },
   { id: 'nasa', source: 'nasa', url: 'https://www.nasa.gov/rss/dyn/breaking_news.rss', category: 'science', region: 'us', priority: 4 },
-  { id: 'newscientist', source: 'newscientist', url: 'https://www.newscientist.com/feed/home/', category: 'science', region: 'uk', priority: 4 },
   { id: 'guardian-science', source: 'guardian', url: 'https://www.theguardian.com/science/rss', category: 'science', region: 'global', priority: 6 },
 
   // ——— Health ———
@@ -350,7 +347,6 @@ export const FEEDS = [
   { id: 'foxnews-world', source: 'fox', url: 'https://moxie.foxnews.com/google-publisher/world.xml', category: 'world', region: 'global', priority: 6 },
   { id: 'nypost', source: 'nypost', url: 'https://nypost.com/feed/', category: 'world', region: 'us', priority: 5 },
   { id: 'independent-uk', source: 'independent', url: 'https://www.independent.co.uk/rss', category: 'world', region: 'europe', priority: 5 },
-  { id: 'scmp-world', source: 'scmp', url: 'https://www.scmp.com/rss/91/feed/', category: 'world', region: 'asia', priority: 5 },
   { id: 'diplomat', source: 'diplomat', url: 'https://thediplomat.com/feed/', category: 'world', region: 'asia', priority: 5 },
   { id: 'rappler', source: 'rappler', url: 'https://www.rappler.com/feed/', category: 'world', region: 'asia', priority: 4 },
   { id: 'bangkokpost', source: 'bangkokpost', url: 'https://www.bangkokpost.com/rss/data/topstories.xml', category: 'world', region: 'asia', priority: 4 },
@@ -362,22 +358,13 @@ export const FEEDS = [
   { id: 'rnz-world', source: 'rnz', url: 'https://www.rnz.co.nz/rss/world.xml', category: 'world', region: 'oceania', priority: 4 },
   { id: 'stuff-nz', source: 'stuff', url: 'https://www.stuff.co.nz/rss', category: 'world', region: 'oceania', priority: 4 },
   { id: 'guardian-australia', source: 'guardian', url: 'https://www.theguardian.com/au/rss', category: 'world', region: 'oceania', priority: 5 },
-  { id: 'smh-world', source: 'smh', url: 'https://www.smh.com.au/rss/feed.xml', category: 'world', region: 'oceania', priority: 4 },
   { id: 'jpost', source: 'jpost', url: 'https://www.jpost.com/rss/rssfeedsfrontpage.aspx', category: 'world', region: 'middle-east', priority: 5 },
   { id: 'al-monitor', source: 'almonitor', url: 'https://www.al-monitor.com/rss', category: 'world', region: 'middle-east', priority: 4 },
   { id: 'iranintl', source: 'iranintl', url: 'https://www.iranintl.com/en/feed', category: 'world', region: 'middle-east', priority: 4 },
-  { id: 'time', source: 'time', url: 'https://time.com/feed/', category: 'world', region: 'us', priority: 5 },
-  { id: 'foreignpolicy', source: 'foreignpolicy', url: 'https://foreignpolicy.com/feed/', category: 'world', region: 'global', priority: 5 },
-  { id: 'theatlantic', source: 'theatlantic', url: 'https://www.theatlantic.com/feed/all/', category: 'world', region: 'us', priority: 5 },
-  { id: 'ft-world', source: 'ft', url: 'https://www.ft.com/world?format=rss', category: 'world', region: 'global', priority: 6 },
-  { id: 'economist-intl', source: 'economist', url: 'https://www.economist.com/international/rss.xml', category: 'world', region: 'global', priority: 6 },
   { id: 'npr-politics', source: 'npr', url: 'https://feeds.npr.org/1014/rss.xml', category: 'politics', region: 'us', priority: 6 },
   { id: 'jacobin', source: 'jacobin', url: 'https://jacobin.com/feed', category: 'politics', region: 'us', priority: 3 },
   { id: 'marketwatch', source: 'marketwatch', url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories', category: 'business', region: 'us', priority: 5 },
-  { id: 'bloomberg-markets', source: 'bloomberg', url: 'https://www.bloomberg.com/feeds/markets/news.rss', category: 'markets', region: 'global', priority: 5 },
   { id: 'zdnet', source: 'zdnet', url: 'https://www.zdnet.com/rss/news/', category: 'technology', region: 'us', priority: 4 },
-  { id: 'mittr', source: 'mittr', url: 'https://www.technologyreview.com/feed/', category: 'technology', region: 'global', priority: 4 },
-  { id: 'sciencemag', source: 'sciencemag', url: 'https://www.science.org/rss/news_current.xml', category: 'science', region: 'global', priority: 4 },
   { id: 'theconversation', source: 'theconversation', url: 'https://theconversation.com/articles.atom', category: 'science', region: 'global', priority: 4 },
   { id: 'guardian-health', source: 'guardian', url: 'https://www.theguardian.com/society/health/rss', category: 'health', region: 'global', priority: 5 },
   { id: 'statnews', source: 'statnews', url: 'https://www.statnews.com/feed/', category: 'health', region: 'us', priority: 4 },
@@ -412,10 +399,8 @@ export const FEEDS = [
 
   // ——— Markets ———
   { id: 'cnbc-markets', source: 'cnbc', url: 'https://www.cnbc.com/id/10000664/device/rss/rss.html', category: 'markets', region: 'us', priority: 6 },
-  { id: 'ft-markets', source: 'ft', url: 'https://www.ft.com/markets?format=rss', category: 'markets', region: 'global', priority: 6 },
   { id: 'nasdaq-markets', source: 'nasdaq', url: 'https://www.nasdaq.com/feed/rssoutbound?category=Markets', category: 'markets', region: 'us', priority: 4 },
   { id: 'coindesk', source: 'coindesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', category: 'markets', region: 'global', priority: 4 },
-  { id: 'seekingalpha', source: 'seekingalpha', url: 'https://seekingalpha.com/market_currents.xml', category: 'markets', region: 'us', priority: 3 },
   { id: 'motleyfool', source: 'motleyfool', url: 'https://www.fool.com/feeds/index.aspx', category: 'markets', region: 'us', priority: 3 },
   { id: 'investing', source: 'investing', url: 'https://www.investing.com/rss/news.rss', category: 'markets', region: 'global', priority: 3 },
   { id: 'benzinga', source: 'benzinga', url: 'https://www.benzinga.com/feed', category: 'markets', region: 'us', priority: 3 },
@@ -425,10 +410,30 @@ export const FEEDS = [
   { id: 'federalist', source: 'federalist', url: 'https://thefederalist.com/feed/', category: 'politics', region: 'us', priority: 4 },
   { id: 'dailycaller', source: 'dailycaller', url: 'https://dailycaller.com/feed/', category: 'politics', region: 'us', priority: 3 },
   { id: 'americanconservative', source: 'americanconservative', url: 'https://www.theamericanconservative.com/feed/', category: 'politics', region: 'us', priority: 4 },
-  { id: 'dispatch', source: 'dispatch', url: 'https://thedispatch.com/feed/', category: 'politics', region: 'us', priority: 4 },
-  { id: 'commentary', source: 'commentary', url: 'https://www.commentary.org/feed/', category: 'politics', region: 'us', priority: 4 },
   { id: 'firstthings', source: 'firstthings', url: 'https://www.firstthings.com/rss', category: 'politics', region: 'us', priority: 3 },
   { id: 'spectator', source: 'spectator', url: 'https://spectator.org/feed/', category: 'politics', region: 'uk', priority: 4 },
+
+  // ——— Added 2026-11: balance pass ———
+  { id: 'pbs', source: 'pbs', url: 'https://www.pbs.org/newshour/feeds/rss/headlines', category: 'world', region: 'us', priority: 7 },
+  { id: 'cbsnews', source: 'cbsnews', url: 'https://www.cbsnews.com/latest/rss/main', category: 'world', region: 'us', priority: 6 },
+  { id: 'abcnews', source: 'abcnews', url: 'https://abcnews.go.com/abcnews/topstories', category: 'world', region: 'us', priority: 6 },
+  { id: 'nbcnews', source: 'nbcnews', url: 'https://feeds.nbcnews.com/nbcnews/public/news', category: 'world', region: 'us', priority: 6 },
+  { id: 'dailywire', source: 'dailywire', url: 'https://www.dailywire.com/feeds/rss.xml', category: 'politics', region: 'us', priority: 5 },
+  { id: 'theblaze', source: 'theblaze', url: 'https://www.theblaze.com/feeds/feed.rss', category: 'politics', region: 'us', priority: 4 },
+  { id: 'dailysignal', source: 'dailysignal', url: 'https://www.dailysignal.com/feed/', category: 'politics', region: 'us', priority: 4 },
+  { id: 'newsmax', source: 'newsmax', url: 'https://www.newsmax.com/rss/Newsfront/16/', category: 'politics', region: 'us', priority: 5 },
+  { id: 'dailymail', source: 'dailymail', url: 'https://www.dailymail.co.uk/news/index.rss', category: 'world', region: 'uk', priority: 5 },
+  { id: 'thesun', source: 'thesun', url: 'https://www.thesun.co.uk/news/feed/', category: 'world', region: 'uk', priority: 4 },
+  { id: 'express', source: 'express', url: 'https://www.express.co.uk/posts/rss/1/news', category: 'world', region: 'uk', priority: 4 },
+  { id: 'gbnews', source: 'gbnews', url: 'https://www.gbnews.com/feeds/news.rss', category: 'politics', region: 'uk', priority: 4 },
+  { id: 'torontosun', source: 'torontosun', url: 'https://torontosun.com/category/news/feed', category: 'world', region: 'americas', priority: 4 },
+  { id: 'israelhayom', source: 'israelhayom', url: 'https://www.israelhayom.com/feed/', category: 'world', region: 'middle-east', priority: 4 },
+  { id: 'yonhap', source: 'yonhap', url: 'https://en.yna.co.kr/RSS/news.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'hindustantimes', source: 'hindustantimes', url: 'https://www.hindustantimes.com/feeds/rss/world-news/rssfeed.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'mg', source: 'mg', url: 'https://mg.co.za/feed/', category: 'world', region: 'africa', priority: 5 },
+  { id: 'mexiconewsdaily', source: 'mexiconewsdaily', url: 'https://mexiconewsdaily.com/feed/', category: 'world', region: 'americas', priority: 5 },
+  { id: 'riotimes', source: 'riotimes', url: 'https://www.riotimesonline.com/feed/', category: 'world', region: 'americas', priority: 4 },
+  { id: 'ticotimes', source: 'ticotimes', url: 'https://ticotimes.net/feed', category: 'world', region: 'americas', priority: 4 },
 ];
 
 export const CATEGORIES = [
@@ -454,3 +459,5 @@ export const BIAS_LEGEND = [
   { id: 'lean-right', label: 'Lean right' },
   { id: 'right', label: 'Right' },
 ];
+
+applyRatings(SOURCES, FEEDS);

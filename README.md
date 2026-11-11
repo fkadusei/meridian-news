@@ -2,15 +2,15 @@
 
 **World news, without the walls.**
 
-Meridian is a self-hosted, paywall-aware world news reader in the spirit of Google News and Ground News. It is live at **[meridian210.com](https://meridian210.com)**. It continuously gathers headlines from 200+ newsrooms across every continent, clusters reports of the same event, shows the political spectrum of that coverage, and always surfaces a route that doesn't end at a paywall.
+Meridian is a free world news reader with no paywalls. It is live at **[meridian210.com](https://meridian210.com)**. It continuously gathers headlines from 200+ newsrooms across every continent, clusters reports of the same event, shows the political spectrum of that coverage, and always surfaces a route that doesn't end at a paywall.
 
 ![Meridian live at meridian210.com](docs/screenshots/live.png)
 
 ## What it does
 
 - **One story, many newsrooms.** Headlines are normalised and clustered by meaning-bearing words, so 13 reports of the same event become one card with 13 sources instead of 13 duplicates.
-- **Paywall-free by default.** Every story in the edition has at least one free outlet. Free links are listed first; subscription outlets are still shown, honestly labelled, for context. Paywalled-only stories are left out.
-- **Coverage spectrum.** A compact meter shows how many distinct outlets on the left, centre and right are covering a story. Ratings are illustrative, outlet-level estimates — not a truth score.
+- **No paywalls.** Meridian only reads outlets that are free to read. Paywalled and metered outlets are left out entirely.
+- **Coverage spectrum.** A compact meter shows how many distinct outlets on the left, centre and right are covering a story. Each outlet's rating, owner tag (public broadcaster, state-owned, official source) and a one-line reason live in [`server/ratings.js`](server/ratings.js) and are shown on the About page.
 - **Shareable story pages.** Every story has a real URL at `/story/:id` with an editorial dossier: side-by-side left/centre/right coverage, a reporting timeline, paywall-free reading routes and follow controls. Story pages carry canonical metadata, Open Graph images, JSON-LD and a dynamic story sitemap.
 - **Coverage gaps & the Coverage Report.** Meridian flags stories where one side of the spectrum is absent or thin, then aggregates those gaps into a coverage report with edition-wide spectrum stats.
 - **Follow, Brief and return visits.** Follow desks, regions and outlets to build a personal feed. A six-story Daily Brief gives the short version. A “since your last visit” strip catches you up when you return.
@@ -43,7 +43,7 @@ Meridian is a self-hosted, paywall-aware world news reader in the spirit of Goog
 | `/section/:id` | A desk: world, politics, business, markets, real estate, technology, science, health, sports, entertainment, culture, fashion, environment |
 | `/region/:id` | Africa, Americas, Asia, Europe, Middle East, Oceania |
 | `/brief` | Today’s six-story brief |
-| `/coverage` | Coverage report and blindspots |
+| `/coverage` | Coverage report and one-sided coverage |
 | `/saved` / `/following` | Saved stories and your followed desks/regions/outlets |
 | `/about` | Method, sources, spectrum note and corrections |
 
@@ -206,7 +206,7 @@ Cloudflare Web Analytics can be enabled for the zone from the Cloudflare dashboa
 
 ## Data notes & limitations
 
-- **Bias labels are approximate and illustrative.** They are adapted from publicly documented outlet-level ratings such as AllSides and Ad Fontes and are not authoritative. They do not describe individual journalists. Ground News and Google News are unaffiliated references, not partners.
+- **Bias labels are Meridian's own judgment.** Each is checked against public, independent media-bias ratings and carries a one-line reason in `server/ratings.js`. They describe outlets, not individual journalists.
 - **Paywall status is approximate.** Outlets change their meters. Meridian avoids leading with locked links and labels subscription sources, but a “free” outlet may still ask you to register.
 - **Source balance is a moving target.** The source directory now includes a broader right/lean-right bench alongside centre, left and international outlets; labels remain approximate and coverage will always be uneven.
 - **RSS feeds change, break and get blocked.** `/api/status` reports which feeds are live; the build degrades gracefully rather than failing. The research snapshot in [`research/feeds.md`](research/feeds.md) documents which feeds were validated and which were dead at the time of research.

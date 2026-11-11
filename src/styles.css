@@ -2581,6 +2581,23 @@ h1, h2, h3, h4, p { margin: 0; }
 .trust-source > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .trust-source-pay { font-family: var(--mono); font-size: 7px; text-transform: uppercase; color: var(--faint); }
 .trust-source-pay.free { color: var(--green); }
+.trust-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.trust-filter button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.trust-filter button span { color: var(--faint); }
+.trust-filter button.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.trust-filter button.is-active span { color: var(--paper); opacity: 0.7; }
+.trust-directory { list-style: none; margin: 18px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.trust-outlet { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+.trust-outlet .source-dot { width: 26px; height: 26px; font-size: 7px; margin: 0; }
+.trust-outlet-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.trust-outlet-head a { font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.trust-outlet-head a:hover { text-decoration: underline; }
+.trust-outlet-bias, .trust-outlet-owner { font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+.trust-outlet-bias.bias-text-left { color: var(--blue); }
+.trust-outlet-bias.bias-text-center { color: var(--muted); }
+.trust-outlet-bias.bias-text-right { color: var(--red); }
+.trust-outlet-owner { padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-soft); }
+.trust-outlet p { margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .trust-section .button { margin-top: 16px; }
 .trust-credits { border-bottom: 0; }
 .trust-credits p { font-size: 11px; color: var(--faint); }
@@ -2685,6 +2702,7 @@ h1, h2, h3, h4, p { margin: 0; }
   .trust-head h1 { font-size: 44px; }
   .trust-section h2 { font-size: 28px; }
   .trust-source-grid { grid-template-columns: 1fr; }
+  .trust-directory { grid-template-columns: 1fr; }
   .trust-principles { grid-template-columns: 1fr; }
   .search-filters select { min-width: 130px; }
   .search-filters .text-link { margin-left: 0; }

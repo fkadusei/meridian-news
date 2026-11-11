@@ -206,6 +206,7 @@ export function buildStory(cluster) {
       name: article.sourceName,
       site: article.sourceSite,
       bias: article.bias,
+      owner: article.owner || null,
       paywall: article.paywall,
       count: 0,
     };
@@ -274,6 +275,7 @@ export function buildStory(cluster) {
       sourceName: a.sourceName,
       sourceSite: a.sourceSite,
       bias: a.bias,
+      owner: a.owner || null,
       paywall: a.paywall,
       free: a.free,
       publishedAt: a.publishedAt,
