@@ -1,3 +1,4 @@
+import { isLowResImage } from './parse.js';
 import { shortHash } from './hash.js';
 
 const STOPWORDS = new Set(`
@@ -234,7 +235,9 @@ export function buildStory(cluster) {
     }
   }
 
-  const image = sortedArticles.map((a) => a.image).find(Boolean) || null;
+  // A tiny feed thumbnail looks blurry when stretched, so prefer a sharp one; a
+  // story with only thumbnails gets its outlet's Open Graph image instead.
+  const image = sortedArticles.map((a) => a.image).find((url) => url && !isLowResImage(url)) || null;
   const summary = [primary.summary, ...sortedArticles.map((a) => a.summary)]
     .find((text) => text && text.length >= 60) || primary.summary || '';
 
