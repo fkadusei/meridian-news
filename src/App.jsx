@@ -190,20 +190,22 @@ export default function App() {
 
   const hasPayload = Boolean(payload);
 
+  // The refresh button reloads the page, so readers see a real refresh: the
+  // newest edition (the Worker rebuilds it every five minutes) and, if one
+  // was deployed, the newest version of the app.
   const refreshNow = useCallback(async () => {
     setRefreshing(true);
     try {
-      const previousGenerated = payloadRef.current?.generatedAt;
-      await pullLatest(true);
-      if (payloadRef.current?.generatedAt === previousGenerated) {
-        setToast('The edition is already up to date');
-      }
       const registration = await navigator.serviceWorker?.getRegistration?.();
-      registration?.update?.().catch(() => {});
-    } finally {
-      window.setTimeout(() => setRefreshing(false), 700);
+      await Promise.race([
+        registration?.update?.() || Promise.resolve(),
+        new Promise((resolve) => window.setTimeout(resolve, 1500)),
+      ]);
+    } catch {
+      // A failed update check never blocks the reload.
     }
-  }, [pullLatest]);
+    window.location.reload();
+  }, []);
 
   // Refresh news (and check for a new app shell) when the app is resumed.
   useEffect(() => {

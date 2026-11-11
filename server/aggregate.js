@@ -114,6 +114,20 @@ function categoryCounts(stories) {
   return counts;
 }
 
+function sourceDirectory() {
+  return Object.entries(SOURCES)
+    .map(([id, source]) => ({
+      id,
+      name: source.name,
+      site: source.site,
+      bias: source.bias,
+      owner: source.owner || null,
+      country: source.country,
+      note: source.note,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 function summarizeFeeds(statuses) {
   return statuses.map((entry) => ({
     id: entry.feed.id,
@@ -228,6 +242,7 @@ export async function aggregateNews() {
       refreshMs: 180_000,
       sources: new Set(stories.flatMap((story) => story.sources.map((source) => source.id))).size,
     },
+    directory: sourceDirectory(),
     categoryCounts: categoryCounts(stories),
     topStories,
     latest,

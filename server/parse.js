@@ -247,6 +247,7 @@ export function normalizeItem(item, feed, source, now = Date.now()) {
     sourceName: source.name,
     sourceSite: source.site,
     bias: source.bias,
+    owner: source.owner || null,
     paywall: source.paywall,
     free: source.paywall === 'free',
     feedCategory: feed.category,
