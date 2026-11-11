@@ -55,6 +55,7 @@ export default function TrustView({ payload, onHome }) {
         <ol className="trust-method-list">
           <li><strong>Collect.</strong> We poll {payload.stats.feedsTotal} public RSS feeds — public broadcasters, wires, national desks, specialist titles and regional outlets. Articles older than 72 hours are dropped.</li>
           <li><strong>Cluster.</strong> Headlines are normalised into meaning-bearing words. Reports describing the same event become one story with many sources, not fifteen near-duplicates.</li>
+          <li><strong>Summarise.</strong> When two or more outlets cover a story, an AI model (Anthropic&apos;s Claude) reads all of their headlines and writes a short, neutral summary using only the facts they agree on. Disputed claims are attributed or left out.</li>
           <li><strong>Rank.</strong> Breadth of coverage, freshness and editorial priority decide what rises to the front page.</li>
           <li><strong>No paywalls.</strong> Meridian only reads outlets that are free to read. Paywalled and metered sites are left out entirely.</li>
           <li><strong>Refresh.</strong> The wire is rebuilt every few minutes. New editions arrive automatically.</li>

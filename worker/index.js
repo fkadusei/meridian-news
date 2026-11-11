@@ -6,6 +6,7 @@
  */
 import { aggregateNews } from '../server/aggregate.js';
 import { CATEGORIES } from '../server/config.js';
+import { applySummaries } from './summaries.js';
 
 const EDITION_KEY = 'edition:v1';
 const SEARCH_KEY = 'search:v1';
@@ -161,6 +162,13 @@ async function serveSitemap(request, env, ctx) {
 async function refreshEdition(env) {
   const { payload, status, stories } = await aggregateNews();
   payload.stats.refreshMs = REFRESH_MS;
+  let summaryStats = null;
+  try {
+    summaryStats = await applySummaries(env, stories);
+  } catch (error) {
+    summaryStats = { error: String(error?.message || error) };
+    console.error('Summaries failed', error);
+  }
   const searchStories = compactStories(stories);
   const metaIndex = Object.fromEntries(stories.map((story) => [story.id, storyMeta(story)]));
   await Promise.all([
@@ -171,6 +179,7 @@ async function refreshEdition(env) {
       generatedAt: payload.generatedAt,
       stats: payload.stats,
       refreshMs: REFRESH_MS,
+      summaries: summaryStats,
       feeds: status,
     })),
   ]);
