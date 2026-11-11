@@ -57,6 +57,7 @@ export default function Footer({ payload, onCategory, onAbout, onHome, onBrief, 
             <li><button type="button" onClick={onCoverage}>Coverage report</button></li>
             <li><button type="button" onClick={onFollowing}>Following</button></li>
             <li><button type="button" onClick={onAbout}>About &amp; method</button></li>
+            <li><button type="button" data-install>Get the app</button></li>
           </ul>
         </div>
 

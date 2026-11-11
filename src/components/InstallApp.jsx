@@ -1,30 +1,137 @@
 import { useEffect, useRef, useState } from 'react';
-import { MonitorDown, Share, Smartphone, X } from 'lucide-react';
-import { MeridianMark } from './Bits.jsx';
+import { X } from 'lucide-react';
 
-function PhoneDownloadIcon({ size = 19 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="6.2" y="2.4" width="11.6" height="19.2" rx="2.8" />
-      <path d="M12 6.8v5.6" />
-      <path d="m9.7 10.3 2.3 2.3 2.3-2.3" />
-      <path d="M9.3 18.4h5.4" />
-    </svg>
-  );
+// "Get the app" button and dialog, matching the Current Law install flow.
+// Where the browser offers its own install prompt (Chrome, Edge, Samsung
+// Internet), the dialog shows a one-tap Install button. Everywhere else it
+// shows the steps for this device and browser, with other devices one tap away.
+// Any element with [data-install] (e.g. the footer link) also opens it.
+
+const ShareIcon = () => (
+  <svg className="ico" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+);
+const DotsIcon = () => (
+  <svg className="ico" viewBox="0 0 24 24" aria-label="menu"><g fill="currentColor"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></g></svg>
+);
+const PlusBoxIcon = () => (
+  <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+);
+const MonitorIcon = () => (
+  <svg className="ico" viewBox="0 0 24 24" aria-label="install icon"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 20h8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M12 7v5.5M9.5 10 12 12.5 14.5 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const DownloadIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10 12 14.5 16.5 10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+);
+
+const SITE = 'meridian210.com';
+
+const DEVICES = [
+  { id: 'ios', label: 'iPhone / iPad' },
+  { id: 'android', label: 'Android' },
+  { id: 'desktop', label: 'Computer' },
+];
+
+const WAYS = {
+  ios: [
+    {
+      browser: 'safari',
+      title: 'In Safari',
+      steps: [
+        <>Tap the <b>Share</b> button <ShareIcon /> at the bottom of the screen (on iPad, it&apos;s at the top right). If you don&apos;t see it, tap <b>•••</b> first.</>,
+        <>Scroll down the list and tap <b>Add to Home Screen</b> <PlusBoxIcon />.</>,
+        <>Make sure <b>Open as Web App</b> is switched on if you see it, then tap <b>Add</b>.</>,
+      ],
+    },
+    {
+      browser: 'ios-other',
+      title: 'In Chrome, Edge or Firefox',
+      steps: [
+        <>Tap the <b>Share</b> button <ShareIcon /> in the address bar (in Firefox, open the <b>☰</b> menu and tap <b>Share</b>).</>,
+        <>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</>,
+      ],
+      tip: <>Don&apos;t see it? Open {SITE} in Safari and follow the steps above.</>,
+    },
+  ],
+  android: [
+    {
+      browser: 'chrome',
+      title: 'In Chrome',
+      steps: [
+        <>Tap the menu button <DotsIcon /> at the top right.</>,
+        <>Tap <b>Add to Home screen</b> (it may say <b>Install app</b>).</>,
+        <>Tap <b>Install</b>.</>,
+      ],
+    },
+    {
+      browser: 'samsung',
+      title: 'In Samsung Internet',
+      steps: [
+        <>Tap the menu button <b>☰</b> at the bottom right.</>,
+        <>Tap <b>Add page to</b>, then <b>Home screen</b>.</>,
+      ],
+    },
+    {
+      browser: 'firefox',
+      title: 'In Firefox',
+      steps: [
+        <>Tap the menu button <DotsIcon />.</>,
+        <>Tap <b>Add app to Home screen</b> (or <b>Install</b>), then <b>Add</b>.</>,
+      ],
+    },
+  ],
+  desktop: [
+    {
+      browser: 'chrome',
+      title: 'In Chrome',
+      steps: [
+        <>Click the install icon <MonitorIcon /> at the right end of the address bar.</>,
+        <>Click <b>Install</b>.</>,
+      ],
+      tip: <>No icon? Open the <DotsIcon /> menu, then <b>Cast, save and share</b> › <b>Install page as app</b>.</>,
+    },
+    {
+      browser: 'edge',
+      title: 'In Microsoft Edge',
+      steps: [
+        <>Click the app icon <MonitorIcon /> in the address bar, or open the <b>…</b> menu › <b>Apps</b> › <b>Install this site as an app</b>.</>,
+        <>Click <b>Install</b>.</>,
+      ],
+    },
+    {
+      browser: 'safari',
+      title: 'In Safari on a Mac',
+      steps: [
+        <>Click <b>File</b> in the menu bar (or the Share button <ShareIcon />).</>,
+        <>Click <b>Add to Dock</b>, then <b>Add</b>.</>,
+      ],
+    },
+    {
+      browser: 'firefox',
+      title: 'In Firefox',
+      text: <>Firefox on a computer can&apos;t install sites as apps. Open {SITE} in Chrome, Edge or Safari and follow the steps above, or press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>D</kbd> to bookmark it.</>,
+    },
+  ],
+};
+
+function detect() {
+  if (typeof navigator === 'undefined') return { device: 'desktop', browser: '' };
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const device = ios ? 'ios' : android ? 'android' : 'desktop';
+  const browser = ios
+    ? (/CriOS|EdgiOS|FxiOS/.test(ua) ? 'ios-other' : 'safari')
+    : /SamsungBrowser/.test(ua) ? 'samsung'
+      : /Edg\//.test(ua) ? 'edge'
+        : /Firefox/.test(ua) ? 'firefox'
+          : /Chrome/.test(ua) ? 'chrome'
+            : /Safari/.test(ua) ? 'safari' : '';
+  return { device, browser };
 }
 
 function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches
+    || window.matchMedia?.('(display-mode: minimal-ui)').matches
     || window.matchMedia?.('(display-mode: window-controls-overlay)').matches
     || window.navigator.standalone === true;
 }
@@ -32,11 +139,12 @@ function isStandalone() {
 export default function InstallApp() {
   const [prompt, setPrompt] = useState(null);
   const [installed, setInstalled] = useState(() => isStandalone());
+  const [justInstalled, setJustInstalled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const closeRef = useRef(null);
-  const panelRef = useRef(null);
-  const returnFocus = useRef(null);
+  const [{ device, browser }] = useState(detect);
+  const [tab, setTab] = useState(device);
+  const dialogRef = useRef(null);
+  const tabRefs = useRef([]);
 
   useEffect(() => {
     const onPrompt = (event) => {
@@ -45,154 +153,146 @@ export default function InstallApp() {
     };
     const onInstalled = () => {
       setInstalled(true);
+      setJustInstalled(true);
       setPrompt(null);
-      setOpen(false);
+    };
+    const onClick = (event) => {
+      const trigger = event.target.closest?.('[data-install]');
+      if (!trigger) return;
+      event.preventDefault();
+      setOpen(true);
     };
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
+    document.addEventListener('click', onClick);
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);
       window.removeEventListener('appinstalled', onInstalled);
+      document.removeEventListener('click', onClick);
     };
   }, []);
 
   useEffect(() => {
-    if (!open) return undefined;
-    returnFocus.current = document.activeElement;
-    document.body.classList.add('modal-open');
-    const timer = setTimeout(() => closeRef.current?.focus(), 40);
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-      if (event.key !== 'Tab' || !panelRef.current) return;
-      const focusable = [...panelRef.current.querySelectorAll(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      )].filter((element) => element.offsetParent !== null);
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      clearTimeout(timer);
-      document.body.classList.remove('modal-open');
-      document.removeEventListener('keydown', onKeyDown);
-      returnFocus.current?.focus?.();
-    };
-  }, [open]);
+    document.documentElement.classList.toggle('is-app', installed && !justInstalled);
+  }, [installed, justInstalled]);
 
-  if (installed) return null;
-
-  const install = async () => {
-    if (!prompt) {
-      setOpen(true);
-      return;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      setTab(device);
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
     }
-    setBusy(true);
+  }, [open, device]);
+
+  const installNow = async () => {
+    if (!prompt) return;
     try {
       prompt.prompt();
       const choice = await prompt.userChoice;
-      if (choice?.outcome === 'accepted') setInstalled(true);
+      if (choice?.outcome === 'accepted') {
+        setInstalled(true);
+        setJustInstalled(true);
+      }
     } catch {
-      setOpen(true);
+      // Fall back to the manual steps below.
     } finally {
       setPrompt(null);
-      setBusy(false);
     }
   };
+
+  const onTabKey = (event, index) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const next = (index + (event.key === 'ArrowRight' ? 1 : DEVICES.length - 1)) % DEVICES.length;
+    setTab(DEVICES[next].id);
+    tabRefs.current[next]?.focus();
+  };
+
+  const ways = WAYS[tab] || [];
+  const mine = tab === device && browser ? ways.find((way) => way.browser === browser) : null;
+  const ordered = mine ? [mine, ...ways.filter((way) => way !== mine)] : ways;
 
   return (
     <>
       <button
         type="button"
-        className="icon-button install-button"
-        onClick={install}
-        disabled={busy}
-        aria-label="Install Meridian app"
-        title="Install Meridian app"
+        className="get-app"
+        data-install
+        aria-haspopup="dialog"
+        title="Install Meridian as an app"
       >
-        <PhoneDownloadIcon />
-        <span className="install-dot" aria-hidden="true" />
+        <DownloadIcon />
+        <span>Get the app</span>
       </button>
 
-      {open && (
-        <div className="modal-root">
-          <div className="modal-scrim" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div
-            className="info-modal install-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="install-title"
-            ref={panelRef}
-          >
-            <div className="modal-toolbar">
-              <span className="eyebrow">Meridian app</span>
-              <button
-                type="button"
-                className="icon-button close-button"
-                onClick={() => setOpen(false)}
-                ref={closeRef}
-                aria-label="Close install instructions"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <div className="modal-scroll install-scroll">
-              <div className="install-hero">
-                <MeridianMark size={54} />
-                <div>
-                  <h1 id="install-title">Meridian, one tap away.</h1>
-                  <p>Install the reader on your home screen. It opens full-screen, remembers your saved stories, and keeps the last edition available offline.</p>
-                </div>
-              </div>
-
-              <div className="install-steps">
-                <div className="install-step">
-                  <span className="install-step-icon"><Smartphone size={17} /></span>
-                  <div>
-                    <h3>iPhone or iPad</h3>
-                    <p>In Safari, tap <Share size={12} /> Share, then choose <strong>Add to Home Screen</strong>.</p>
-                  </div>
-                </div>
-                <div className="install-step">
-                  <span className="install-step-icon"><Smartphone size={17} /></span>
-                  <div>
-                    <h3>Android</h3>
-                    <p>Open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
-                  </div>
-                </div>
-                <div className="install-step">
-                  <span className="install-step-icon"><MonitorDown size={17} /></span>
-                  <div>
-                    <h3>Desktop</h3>
-                    <p>Chrome or Edge: use the install icon in the address bar, or choose <strong>Install Meridian</strong> from the browser menu. Safari on macOS: <strong>File → Add to Dock</strong>.</p>
-                  </div>
-                </div>
-              </div>
-
-              <p className="install-note">
-                Installation works best in Chrome, Edge or Safari. On iPhone and iPad it is always the Share menu — Apple does not expose a programmatic install prompt.
-              </p>
-
-              <div className="install-actions">
-                <button type="button" className="button button-ink" onClick={() => setOpen(false)}>
-                  Got it
-                </button>
-              </div>
-            </div>
+      <dialog
+        className="install-dlg"
+        ref={dialogRef}
+        aria-labelledby="install-title"
+        onClose={() => setOpen(false)}
+        onClick={(event) => { if (event.target === dialogRef.current) setOpen(false); }}
+      >
+        <div className="install-head">
+          <img src="/icons/icon-192.png" alt="" width="56" height="56" />
+          <div>
+            <h2 id="install-title">Get the Meridian app</h2>
+            <p>Free, no app store needed. It opens full screen from your home screen or dock, and the latest edition and your saved stories stay available offline.</p>
           </div>
+          <button type="button" className="install-x" onClick={() => setOpen(false)} aria-label="Close">✕</button>
         </div>
-      )}
+
+        {prompt && !installed && (
+          <div className="install-now">
+            <button type="button" className="install-go" onClick={installNow}>
+              <DownloadIcon />
+              Install now
+            </button>
+            <p>Your browser will ask you to confirm. Prefer to do it by hand? The steps are below.</p>
+          </div>
+        )}
+
+        {installed && (
+          <div className="install-done">
+            <p><strong>You&apos;re all set.</strong> Meridian is installed on this device. Look for its icon on your home screen, dock or app list.</p>
+          </div>
+        )}
+
+        <div className="install-tabs" role="tablist" aria-label="Your device">
+          {DEVICES.map((entry, index) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              id={`itab-${entry.id}`}
+              aria-controls={`ipanel-${entry.id}`}
+              aria-selected={tab === entry.id}
+              tabIndex={tab === entry.id ? 0 : -1}
+              ref={(element) => { tabRefs.current[index] = element; }}
+              onClick={() => setTab(entry.id)}
+              onKeyDown={(event) => onTabKey(event, index)}
+            >
+              {entry.label}
+            </button>
+          ))}
+        </div>
+
+        <section className="install-panel" role="tabpanel" id={`ipanel-${tab}`} aria-labelledby={`itab-${tab}`}>
+          {ordered.map((way) => (
+            <div key={way.browser} className={`install-way ${way === mine ? 'mine' : ''}`}>
+              <h3>{way.title}{way === mine && <span className="install-mine">Your browser</span>}</h3>
+              {way.steps && (
+                <ol>
+                  {way.steps.map((step, index) => <li key={index}>{step}</li>)}
+                </ol>
+              )}
+              {way.text && <p>{way.text}</p>}
+              {way.tip && <p className="install-tip">{way.tip}</p>}
+            </div>
+          ))}
+        </section>
+      </dialog>
     </>
   );
 }
