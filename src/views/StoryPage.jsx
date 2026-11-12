@@ -88,7 +88,7 @@ export default function StoryPage({
     <div className="shell story-page">
       <div className="story-page-top">
         <button type="button" className="back-link" onClick={onBack}>
-          <ArrowLeft size={14} /> Back
+          <ArrowLeft size={17} strokeWidth={2.2} /> Back
         </button>
         <span className="story-page-top-meta">
           <Clock3 size={12} /> Updated {timeAgo(story.updatedAt)}

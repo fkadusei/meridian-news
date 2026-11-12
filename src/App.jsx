@@ -147,6 +147,32 @@ export default function App() {
 
   const restoreRef = useRef(null);
 
+  // Keep the header pinned to the top of the screen while scrolling. On phones
+  // the block sticks with a negative offset equal to the height of everything
+  // above the section menu, so only the menu and headline ticker stay in view.
+  const stickyRef = useRef(null);
+  useEffect(() => {
+    const head = stickyRef.current;
+    if (!head || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      const nav = head.querySelector('.catnav');
+      if (!nav) return;
+      // Computers have room to keep the whole header; phones keep the menu
+      // and headlines so the stories still get most of the screen.
+      const offset = window.matchMedia('(min-width: 761px)').matches ? 0 : nav.offsetTop;
+      head.style.top = `${-offset}px`;
+      document.documentElement.style.setProperty('--pinned-h', `${head.offsetHeight - offset}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(head);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  });
+
   useEffect(() => {
     const onPopState = () => {
       restoreRef.current = savedScroll();
@@ -657,6 +683,7 @@ export default function App() {
     <div className="app">
       <a className="skip-link" href="#main-content">Skip to content</a>
 
+      <div className="sticky-head" ref={stickyRef}>
       <Masthead
         payload={payload}
         live={live}
@@ -680,6 +707,7 @@ export default function App() {
       />
 
       <HeadlineTicker stories={payload.topStories} onOpen={openStory} />
+      </div>
       {!online && (
         <div className="offline-banner" role="status">
           <WifiOff size={13} /> Offline — showing your last saved edition
