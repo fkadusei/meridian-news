@@ -4,7 +4,7 @@ import { refreshApp } from './pwa.js';
 import {
   allStories, CATEGORY_META, regionMatches, searchStories,
 } from './lib.js';
-import { readRoute, navigate, canGoBack, savedScroll, REGIONS } from './router.js';
+import { readRoute, navigate, canGoBack, savedScroll, jumpTo, REGIONS } from './router.js';
 import { BootScreen } from './components/Loading.jsx';
 import Masthead from './components/Masthead.jsx';
 import HeadlineTicker from './components/HeadlineTicker.jsx';
@@ -165,13 +165,13 @@ export default function App() {
     const target = restoreRef.current;
     restoreRef.current = null;
     if (!target) {
-      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+      if (window.scrollY > 0) jumpTo(0);
       return undefined;
     }
     let frame = 0;
     let tries = 0;
     const attempt = () => {
-      window.scrollTo({ top: target, behavior: 'instant' });
+      jumpTo(target);
       tries += 1;
       if (Math.abs(window.scrollY - target) > 2 && tries < 90) frame = requestAnimationFrame(attempt);
     };

@@ -54,6 +54,23 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
   window.history.scrollRestoration = 'manual';
 }
 
+/**
+ * Jump straight to a position. The page uses smooth scrolling for in-page
+ * links; on phones a smooth scroll can be cut short when the new page renders,
+ * leaving the reader at the bottom, so page changes always jump instantly.
+ */
+export function jumpTo(y) {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  try {
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+  } catch {
+    window.scrollTo(0, y); // browsers that don't know 'instant'
+  }
+  root.style.scrollBehavior = previous;
+}
+
 export function saveScroll() {
   const state = window.history.state || {};
   window.history.replaceState({ ...state, scrollY: window.scrollY }, '');
@@ -78,7 +95,7 @@ export function navigate(path, { replace = false } = {}) {
     window.history.pushState({ path, fromApp: true }, '', url);
   }
   window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  jumpTo(0);
 }
 
 export function navigateTo(route, options) {
