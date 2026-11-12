@@ -47,12 +47,38 @@ export function pathFor(route) {
   }
 }
 
+// The app restores scroll positions itself: before leaving a page we save how
+// far down the reader was in that page's history entry, and the Back button
+// puts them back there.
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+  window.history.scrollRestoration = 'manual';
+}
+
+export function saveScroll() {
+  const state = window.history.state || {};
+  window.history.replaceState({ ...state, scrollY: window.scrollY }, '');
+}
+
+export function savedScroll() {
+  const y = window.history.state?.scrollY;
+  return typeof y === 'number' ? y : null;
+}
+
+/** True when the previous history entry is a page of this app. */
+export function canGoBack() {
+  return Boolean(window.history.state?.fromApp);
+}
+
 export function navigate(path, { replace = false } = {}) {
   const url = new URL(path, window.location.origin);
-  if (replace) window.history.replaceState({ path }, '', url);
-  else window.history.pushState({ path }, '', url);
+  if (replace) {
+    window.history.replaceState({ path, fromApp: window.history.state?.fromApp }, '', url);
+  } else {
+    saveScroll();
+    window.history.pushState({ path, fromApp: true }, '', url);
+  }
   window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 export function navigateTo(route, options) {
