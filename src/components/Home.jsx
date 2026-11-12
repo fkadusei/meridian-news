@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, Clock3, Globe2, Sparkles, Unlock, X } from 'lucide-react';
-import { CATEGORY_META, categoryLabel, timeAgo } from '../lib.js';
+import { CATEGORY_META, categoryLabel, regionLabel, timeAgo } from '../lib.js';
 import { REGIONS } from '../router.js';
 import { SectionHeader, StoryCard } from './Bits.jsx';
 import Hero from './Hero.jsx';
@@ -113,6 +113,32 @@ function CoverageGaps({ stories, onOpen, onCoverage }) {
 }
 
 const SECTION_SIZE = 6;
+const WORLD_REGIONS = ['africa', 'asia', 'middle-east', 'americas', 'europe', 'oceania'];
+
+function AroundTheWorld({ stories, onOpen, onRegion }) {
+  if (!stories.length) return null;
+  return (
+    <section className="news-section shell around-world" aria-labelledby="around-world-title">
+      <header className="section-head">
+        <div className="section-head-left">
+          <span className="section-rule" aria-hidden="true" />
+          <h2 id="around-world-title">Around the world</h2>
+          <span className="section-count">Top story by region</span>
+        </div>
+      </header>
+      <div className="grid-3">
+        {stories.map((story) => (
+          <div key={story.id} className="around-world-item">
+            <button type="button" className="around-world-region" onClick={() => onRegion(story.region)}>
+              {regionLabel(story.region)} <ArrowRight size={11} />
+            </button>
+            <StoryCard story={story} onOpen={onOpen} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 const MORE_STEP = 12;
 // Remembered across visits to a story, so Back returns to a page just as long.
 let moreShown = MORE_STEP;
@@ -135,6 +161,13 @@ function planFrontPage({ sections, topStories, latest, mostCovered, insights }) 
   (latest || []).slice(0, 5).forEach((story) => seen.add(story.id));
   const covered = take(mostCovered, 8);
   const gaps = take(insights?.gapStories, 3);
+  // One leading story from each region, so news from outside the US and UK
+  // always has a place near the top of the page.
+  const pool = (sections || []).flatMap((section) => section.stories || [])
+    .sort((a, b) => (b.sourceCount - a.sourceCount) || (new Date(b.updatedAt) - new Date(a.updatedAt)));
+  const world = WORLD_REGIONS
+    .map((region) => take(pool.filter((story) => story.region === region), 1)[0])
+    .filter(Boolean);
   const plannedSections = (sections || [])
     .map((section) => ({ ...section, picks: take(section.stories, SECTION_SIZE) }))
     .filter((section) => section.picks.length > 0);
@@ -145,7 +178,7 @@ function planFrontPage({ sections, topStories, latest, mostCovered, insights }) 
     }
   }
   more.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-  return { hero, covered, gaps, sections: plannedSections, more };
+  return { hero, covered, gaps, world, sections: plannedSections, more };
 }
 
 function MoreStories({ stories, onOpen }) {
@@ -189,6 +222,7 @@ export default function Home({ payload, onOpen, onCategory, onAbout, now, onRegi
       {plan.gaps.length > 0 && (
         <CoverageGaps stories={plan.gaps} onOpen={onOpen} onCoverage={onCoverage} />
       )}
+      <AroundTheWorld stories={plan.world} onOpen={onOpen} onRegion={onRegion} />
       <ManifestoBand stats={stats} onAbout={onAbout} />
 
       <div className="shell sections">
