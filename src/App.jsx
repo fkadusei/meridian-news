@@ -4,7 +4,7 @@ import { refreshApp } from './pwa.js';
 import {
   allStories, CATEGORY_META, regionMatches, searchStories,
 } from './lib.js';
-import { readRoute, navigate, REGIONS } from './router.js';
+import { readRoute, navigate, canGoBack, savedScroll, jumpTo, REGIONS } from './router.js';
 import { BootScreen } from './components/Loading.jsx';
 import Masthead from './components/Masthead.jsx';
 import HeadlineTicker from './components/HeadlineTicker.jsx';
@@ -145,8 +145,11 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  const restoreRef = useRef(null);
+
   useEffect(() => {
     const onPopState = () => {
+      restoreRef.current = savedScroll();
       setRoute(readRoute());
       setQuery('');
       setSearchOpen(false);
@@ -155,8 +158,32 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // New pages open at the top; going Back returns to where the reader was.
+  // The page may still be laying out, so keep trying for a moment until it is
+  // tall enough to scroll that far.
   useEffect(() => {
-    if (window.scrollY > 0) window.scrollTo(0, 0);
+    const target = restoreRef.current;
+    restoreRef.current = null;
+    if (!target) {
+      if (window.scrollY > 0) jumpTo(0);
+      return undefined;
+    }
+    let frame = 0;
+    let tries = 0;
+    const attempt = () => {
+      jumpTo(target);
+      tries += 1;
+      if (Math.abs(window.scrollY - target) > 2 && tries < 90) frame = requestAnimationFrame(attempt);
+    };
+    attempt();
+    const stop = () => cancelAnimationFrame(frame);
+    window.addEventListener('wheel', stop, { once: true, passive: true });
+    window.addEventListener('touchstart', stop, { once: true, passive: true });
+    return () => {
+      stop();
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+    };
   }, [route.type, route.id]);
 
   const applyPayload = useCallback((data, announce = true) => {
@@ -425,6 +452,11 @@ export default function App() {
   }, []);
 
   const goHome = useCallback(() => go('/'), [go]);
+  // A story's Back link returns to the exact spot the reader came from.
+  const goBack = useCallback(() => {
+    if (canGoBack()) window.history.back();
+    else go('/');
+  }, [go]);
   const goSaved = useCallback(() => go('/saved'), [go]);
   const goFollowing = useCallback(() => go('/following'), [go]);
   const goAbout = useCallback(() => go('/about'), [go]);
@@ -550,7 +582,7 @@ export default function App() {
           related={related}
           saved={isSaved(story.id)}
           onSave={() => toggleSave(story)}
-          onBack={goHome}
+          onBack={goBack}
           onOpen={openStory}
           following={following}
           onToggleFollow={toggleFollow}

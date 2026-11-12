@@ -114,6 +114,8 @@ function CoverageGaps({ stories, onOpen, onCoverage }) {
 
 const SECTION_SIZE = 6;
 const MORE_STEP = 12;
+// Remembered across visits to a story, so Back returns to a page just as long.
+let moreShown = MORE_STEP;
 
 // Each story appears once on the front page. Sections further down skip
 // anything already shown higher up, so scrolling always brings new stories.
@@ -147,7 +149,8 @@ function planFrontPage({ sections, topStories, latest, mostCovered, insights }) 
 }
 
 function MoreStories({ stories, onOpen }) {
-  const [shown, setShown] = useState(MORE_STEP);
+  const [shown, setShownState] = useState(moreShown);
+  const setShown = (update) => setShownState((count) => { moreShown = update(count); return moreShown; });
   if (!stories.length) return null;
   return (
     <section className="news-section more-stories" aria-labelledby="more-stories-title">
