@@ -226,6 +226,18 @@ export const SOURCES = {
   meduza: { name: "Meduza", site: 'https://meduza.io/en', bias: 'center', paywall: 'free' },
   notesfrompoland: { name: "Notes from Poland", site: 'https://notesfrompoland.com', bias: 'center', paywall: 'free' },
   balkaninsight: { name: "Balkan Insight", site: 'https://balkaninsight.com', bias: 'center', paywall: 'free' },
+  // ——— Government-run outlets (tagged State-run; readers decide) ———
+  xinhua: { name: "Xinhua", site: 'https://english.news.cn', bias: 'center', paywall: 'free' },
+  cgtn: { name: "CGTN", site: 'https://www.cgtn.com', bias: 'center', paywall: 'free' },
+  chinadaily: { name: "China Daily", site: 'https://www.chinadaily.com.cn', bias: 'center', paywall: 'free' },
+  globaltimes: { name: "Global Times", site: 'https://www.globaltimes.cn', bias: 'center', paywall: 'free' },
+  antara: { name: "Antara", site: 'https://en.antaranews.com', bias: 'center', paywall: 'free' },
+  tass: { name: "TASS", site: 'https://tass.com', bias: 'center', paywall: 'free' },
+  rt: { name: "RT", site: 'https://www.rt.com', bias: 'center', paywall: 'free' },
+  tehrantimes: { name: "Tehran Times", site: 'https://www.tehrantimes.com', bias: 'center', paywall: 'free' },
+  presstv: { name: "Press TV", site: 'https://www.presstv.ir', bias: 'center', paywall: 'free' },
+  anadolu: { name: "Anadolu Agency", site: 'https://www.aa.com.tr/en', bias: 'center', paywall: 'free' },
+  prensalatina: { name: "Prensa Latina", site: 'https://www.plenglish.com', bias: 'center', paywall: 'free' },
 };
 
 /**
@@ -523,6 +535,18 @@ export const FEEDS = [
   { id: 'notesfrompoland', source: 'notesfrompoland', url: 'https://notesfrompoland.com/feed/', category: 'world', region: 'europe', priority: 5 },
   { id: 'balkaninsight', source: 'balkaninsight', url: 'https://balkaninsight.com/feed/', category: 'world', region: 'europe', priority: 5 },
   { id: 'rnz-pacific', source: 'rnz', url: 'https://www.rnz.co.nz/rss/pacific.xml', category: 'world', region: 'oceania', priority: 5 },
+  // ——— Government-run outlets ———
+  { id: 'xinhua', source: 'xinhua', url: 'http://www.xinhuanet.com/english/rss/worldrss.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'cgtn', source: 'cgtn', url: 'https://www.cgtn.com/subscribe/rss/section/world.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'chinadaily', source: 'chinadaily', url: 'https://www.chinadaily.com.cn/rss/world_rss.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'globaltimes', source: 'globaltimes', url: 'https://www.globaltimes.cn/rss/outbrain.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'antara', source: 'antara', url: 'https://en.antaranews.com/rss/news.xml', category: 'world', region: 'asia', priority: 5 },
+  { id: 'tass', source: 'tass', url: 'https://tass.com/rss/v2.xml', category: 'world', region: 'europe', priority: 5 },
+  { id: 'rt', source: 'rt', url: 'https://www.rt.com/rss/news/', category: 'world', region: 'europe', priority: 5 },
+  { id: 'tehrantimes', source: 'tehrantimes', url: 'https://www.tehrantimes.com/rss', category: 'world', region: 'middle-east', priority: 5 },
+  { id: 'presstv', source: 'presstv', url: 'https://www.presstv.ir/rss.xml', category: 'world', region: 'middle-east', priority: 5 },
+  { id: 'anadolu', source: 'anadolu', url: 'https://www.aa.com.tr/en/rss/default?cat=guncel', category: 'world', region: 'middle-east', priority: 5 },
+  { id: 'prensalatina', source: 'prensalatina', url: 'https://www.plenglish.com/feed/', category: 'world', region: 'americas', priority: 5 },
 ];
 
 export const CATEGORIES = [

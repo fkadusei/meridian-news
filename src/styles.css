@@ -2830,3 +2830,5 @@ h1, h2, h3, h4, p { margin: 0; }
   color: var(--accent); padding-bottom: 3px; border-bottom: 1px solid currentColor;
 }
 .around-world-region:hover { color: var(--ink); }
+
+.owner-tag { font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-soft); white-space: nowrap; }

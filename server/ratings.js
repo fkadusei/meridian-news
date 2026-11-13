@@ -169,6 +169,18 @@ export const RATINGS = {
   meduza: { country: "Russia", note: "Independent Russian newsroom in exile in Latvia; critical of the Kremlin." },
   notesfrompoland: { country: "Poland", note: "Independent English-language Poland news." },
   balkaninsight: { country: "Balkans", note: "Investigative network covering southeast Europe." },
+  // ——— Government-run ———
+  xinhua: { country: "China", owner: 'state', note: "China's state news agency; reports the government's positions." },
+  cgtn: { country: "China", owner: 'state', note: "China's state international broadcaster." },
+  chinadaily: { country: "China", owner: 'state', note: "English daily owned by the Chinese Communist Party's publicity department." },
+  globaltimes: { country: "China", owner: 'state', note: "Tabloid published by the People's Daily; nationalist tone on foreign affairs." },
+  antara: { country: "Indonesia", owner: 'state', note: "Indonesia's state news agency." },
+  tass: { country: "Russia", owner: 'state', note: "Russia's state news agency; reports the Kremlin's positions." },
+  rt: { country: "Russia", owner: 'state', note: "Russian state-funded international channel; banned in the EU and UK." },
+  tehrantimes: { country: "Iran", owner: 'state', note: "English daily close to Iran's government." },
+  presstv: { country: "Iran", owner: 'state', note: "Iranian state broadcaster's English channel; under US sanctions." },
+  anadolu: { country: "Turkey", owner: 'state', note: "Turkey's state news agency." },
+  prensalatina: { country: "Cuba", owner: 'state', note: "Cuba's state news agency, English service." },
 };
 
 const DESK_LABELS = {
