@@ -87,6 +87,7 @@ export function SourceRow({ article, showTitle = true }) {
           <span className={`bias-tag bias-${biasBucket(article.bias)}`}>
             {BIAS_LABELS[article.bias] || 'Center'}
           </span>
+          {article.owner === 'state' && <span className="owner-tag" title="Owned or funded by a government">State-run</span>}
           {article.free ? (
             <span className="pay-tag free"><Unlock size={10} /> Free</span>
           ) : (

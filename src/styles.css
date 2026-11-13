@@ -2067,6 +2067,17 @@ h1, h2, h3, h4, p { margin: 0; }
   .grid-3 .story-card:nth-child(n + 2) .fallback-glyph { font-size: 40px; }
   .grid-3 .story-card:nth-child(n + 2) .card-body { padding-top: 0; flex: 1; min-width: 0; gap: 6px; }
   .grid-3 .story-card:nth-child(n + 2) .card-title { font-size: 17px; }
+  .around-world .around-world-item:first-child .story-card { padding-bottom: 20px; }
+  .around-world .around-world-item:nth-child(n + 2) .story-card { flex-direction: row; align-items: flex-start; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .around-world .around-world-item:nth-child(n + 2) .story-card .card-media { flex: 0 0 96px; width: 96px; aspect-ratio: 1; }
+  .around-world .around-world-item:nth-child(n + 2) .story-card .category-chip,
+  .around-world .around-world-item:nth-child(n + 2) .story-card .card-dek,
+  .around-world .around-world-item:nth-child(n + 2) .story-card .fallback-label { display: none; }
+  .around-world .around-world-item:nth-child(n + 2) .story-card .fallback-glyph { font-size: 40px; }
+  .around-world .around-world-item:nth-child(n + 2) .story-card .card-body { padding-top: 0; flex: 1; min-width: 0; gap: 6px; }
+  .around-world .around-world-item:nth-child(n + 2) .story-card .card-title { font-size: 17px; }
+  .around-world .around-world-item:nth-child(n + 2) { border-top: 1px solid var(--line); padding-top: 12px; }
+  .around-world .around-world-item:nth-child(n + 2) .story-card { border-top: 0; padding-top: 6px; }
   .section-head h2 { font-size: 26px; }
   .section-rule { display: none; }
   .section-head-left { gap: 10px; }
@@ -2808,3 +2819,16 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ——— More news (end of the front page) ——— */
 .more-stories-foot { display: flex; justify-content: center; margin-top: 30px; }
 .more-stories-foot .button { gap: 8px; }
+
+/* ——— Around the world (one story per region) ——— */
+.around-world { padding-top: 56px; }
+.around-world-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.around-world-region {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent); padding-bottom: 3px; border-bottom: 1px solid currentColor;
+}
+.around-world-region:hover { color: var(--ink); }
+
+.owner-tag { font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-soft); white-space: nowrap; }
