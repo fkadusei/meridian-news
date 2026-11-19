@@ -168,13 +168,31 @@ export const RATINGS = {
   tehrantimes: { country: "Iran", owner: 'state', note: "English daily close to Iran's government." },
   anadolu: { country: "Turkey", owner: 'state', note: "Turkey's state news agency." },
   prensalatina: { country: "Cuba", owner: 'state', note: "Cuba's state news agency, English service." },
+  // ——— Section desks with a point of view (2026-11-19) ———
+  longwarjournal: { country: 'US', note: 'Run by the Foundation for Defense of Democracies, a hawkish think tank; detailed conflict tracking.' },
+  marshallproject: { country: 'US', note: 'Nonprofit newsroom on criminal justice; focuses on reform.' },
+  collegefix: { country: 'US', note: 'Conservative student-written site covering campus politics.' },
+  catholicnews: { country: 'US', note: 'Catholic news service owned by EWTN; traditional Catholic perspective.' },
+  ncronline: { country: 'US', note: 'Independent progressive Catholic newspaper.' },
+  vaticannews: { country: 'Vatican City', owner: 'official', note: "The Holy See's own news service." },
+  cruxnow: { country: 'US', note: 'Independent Catholic news site; straight reporting on the Church.' },
+  jta: { country: 'US', note: 'Jewish news agency; covers Jewish communities worldwide.' },
+  religionnews: { country: 'US', note: 'Nonprofit wire covering all faiths.' },
+  religionunplugged: { country: 'US', note: 'Nonprofit site covering religion worldwide.' },
+  cleantechnica: { country: 'US', note: 'Clean-energy and EV site; openly favors the energy transition.' },
+  civileats: { country: 'US', note: 'Nonprofit covering food policy and farming; favors sustainable agriculture.' },
+  automaton: { country: 'Japan', note: 'Japanese games news site, English edition.' },
+  carnewschina: { country: 'China', note: "Independent site covering China's car industry in English." },
 };
 
 const DESK_LABELS = {
   world: 'world news', politics: 'politics', business: 'business', markets: 'markets',
   realestate: 'real estate', technology: 'technology', science: 'science', health: 'health',
   sports: 'sports', entertainment: 'entertainment', culture: 'arts and culture',
-  fashion: 'fashion', environment: 'climate and environment',
+  fashion: 'fashion', environment: 'climate and environment', opinion: 'opinion',
+  conflict: 'defense and security', energy: 'energy', law: 'legal and courts',
+  education: 'education', religion: 'religion', food: 'food', travel: 'travel',
+  autos: 'autos', gaming: 'video game',
 };
 
 const REGION_COUNTRIES = {

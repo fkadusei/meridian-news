@@ -53,11 +53,52 @@ export const CATEGORY_META = {
     label: 'Environment',
     blurb: 'The climate crisis, the energy transition and the living planet.',
   },
+  opinion: {
+    label: 'Opinion',
+    blurb: 'Columns and op-eds from left, center and right, side by side. Read them all.',
+  },
+  conflict: {
+    label: 'Conflict & Security',
+    blurb: 'Wars, defense and terrorism, reported from every side of the front line.',
+  },
+  energy: {
+    label: 'Energy',
+    blurb: 'Oil, gas, power and the prices that land on your bills.',
+  },
+  law: {
+    label: 'Law & Justice',
+    blurb: 'Courts, crime, trials and human rights.',
+  },
+  education: {
+    label: 'Education',
+    blurb: 'Schools, universities, teachers and the cost of learning.',
+  },
+  religion: {
+    label: 'Faith & Religion',
+    blurb: 'Belief, worship and religious life around the world.',
+  },
+  gaming: {
+    label: 'Gaming',
+    blurb: 'Video games, consoles, studios and esports.',
+  },
+  food: {
+    label: 'Food',
+    blurb: 'What the world cooks, eats, grows and pays for.',
+  },
+  travel: {
+    label: 'Travel',
+    blurb: 'Airlines, destinations and the business of getting away.',
+  },
+  autos: {
+    label: 'Autos',
+    blurb: 'Cars, electric vehicles and the companies that build them.',
+  },
 };
 
 export const CATEGORY_ORDER = [
-  'world', 'politics', 'business', 'markets', 'realestate', 'technology',
-  'science', 'health', 'sports', 'entertainment', 'culture', 'fashion', 'environment',
+  'world', 'politics', 'opinion', 'conflict', 'business', 'markets', 'energy', 'realestate',
+  'technology', 'science', 'health', 'law', 'education', 'religion', 'environment', 'sports',
+  'entertainment', 'gaming', 'culture', 'food', 'travel', 'autos', 'fashion',
 ];
 
 export const REGION_LABELS = {

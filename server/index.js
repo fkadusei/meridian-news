@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { aggregateNews, getFeedStatus } from './aggregate.js';
+import { CATEGORIES } from './config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -153,7 +154,7 @@ app.post('/api/report', (req, res) => {
 });
 
 app.get('/sitemap.xml', (req, res) => {
-  const sections = ['world','politics','business','markets','realestate','technology','science','health','sports','entertainment','culture','fashion','environment'];
+  const sections = CATEGORIES.map((category) => category.id);
   const regions = ['global','africa','americas','asia','europe','middle-east','oceania'];
   const urls = [
     '', 'brief', 'coverage', 'about', 'following',
