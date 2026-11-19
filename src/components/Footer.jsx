@@ -37,7 +37,7 @@ export default function Footer({ payload, onCategory, onAbout, onHome, onBrief, 
         <div className="footer-col">
           <h3>Sections</h3>
           <ul>
-            {CATEGORY_ORDER.slice(0, 6).map((category) => (
+            {CATEGORY_ORDER.slice(0, 12).map((category) => (
               <li key={category}>
                 <button type="button" onClick={() => onCategory(category)}>{CATEGORY_META[category].label}</button>
               </li>
@@ -48,7 +48,7 @@ export default function Footer({ payload, onCategory, onAbout, onHome, onBrief, 
         <div className="footer-col">
           <h3>More desks</h3>
           <ul>
-            {CATEGORY_ORDER.slice(6).map((category) => (
+            {CATEGORY_ORDER.slice(12).map((category) => (
               <li key={category}>
                 <button type="button" onClick={() => onCategory(category)}>{CATEGORY_META[category].label}</button>
               </li>

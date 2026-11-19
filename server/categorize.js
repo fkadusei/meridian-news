@@ -43,8 +43,8 @@ const CATEGORY_TERMS = {
     'meta', 'amazon', 'nvidia', 'chip', 'chips', 'semiconductor', 'software', 'app', 'apps',
     'iphone', 'android', 'cybersecurity', 'hacker', 'hacking', 'data breach', 'startup', 'tech',
     'technology', 'robot', 'robotics', 'algorithm', 'social media', 'tiktok', 'twitter', 'spacex',
-    'electric vehicle', 'smartphone', 'gadget', 'internet', 'cloud computing', 'quantum computing',
-    'gaming', 'video game', 'console', 'blockchain', 'privacy', 'surveillance',
+    'smartphone', 'gadget', 'internet', 'cloud computing', 'quantum computing',
+    'blockchain', 'privacy', 'surveillance',
   ],
   science: [
     'scientists', 'researchers', 'study', 'studies', 'research', 'discovery', 'astronomers',
@@ -84,6 +84,58 @@ const CATEGORY_TERMS = {
     'typhoon', 'environment', 'environmental', 'sustainability', 'green energy', 'oil spill',
     'extreme weather', 'sea level', 'plastic waste', 'ecosystem', 'endangered',
   ],
+  conflict: [
+    'war', 'warfare', 'military', 'troops', 'soldiers', 'army', 'navy', 'air force', 'airstrike',
+    'airstrikes', 'drone strike', 'missile', 'missiles', 'artillery', 'ceasefire', 'invasion',
+    'insurgents', 'militants', 'rebels', 'terrorism', 'terrorist', 'jihadist', 'pentagon',
+    'defense ministry', 'defence ministry', 'nato', 'arms deal', 'weapons', 'shelling',
+    'frontline', 'front line', 'offensive', 'battlefield', 'warship', 'fighter jets', 'nuclear weapons',
+  ],
+  law: [
+    'court', 'courts', 'trial', 'judge', 'judges', 'jury', 'lawsuit', 'sued', 'verdict',
+    'sentenced', 'convicted', 'acquitted', 'prosecutors', 'prosecutor', 'indicted', 'indictment',
+    'charged with', 'police', 'arrested', 'murder', 'homicide', 'crime', 'criminal', 'prison',
+    'supreme court', 'attorney general', 'appeals court', 'lawyers', 'legal', 'justice department',
+    'human rights', 'death penalty', 'fraud',
+  ],
+  energy: [
+    'oil', 'crude', 'opec', 'natural gas', 'lng', 'pipeline', 'refinery', 'oil prices',
+    'gas prices', 'electricity', 'power grid', 'power plant',
+    'nuclear power', 'nuclear plant', 'reactor', 'solar farm', 'wind farm', 'offshore wind',
+    'energy prices', 'energy', 'barrels', 'drilling', 'fracking', 'battery storage',
+  ],
+  education: [
+    'school', 'schools', 'students', 'student', 'teachers', 'teacher', 'classroom', 'university',
+    'universities', 'college', 'colleges', 'campus', 'student loans', 'student debt', 'tuition',
+    'curriculum', 'exam', 'exams', 'education', 'school board', 'kindergarten', 'graduates',
+  ],
+  religion: [
+    'pope', 'vatican', 'church', 'churches', 'mosque', 'temple', 'synagogue', 'religion',
+    'religious', 'faith', 'christian', 'christians', 'catholic', 'evangelical', 'muslim', 'muslims',
+    'islam', 'islamic', 'hindu', 'buddhist', 'sikh', 'bishop', 'archbishop', 'imam', 'rabbi',
+    'clergy', 'ramadan', 'diwali', 'pilgrimage', 'hajj', 'worship', 'theology',
+  ],
+  food: [
+    'food', 'recipe', 'recipes', 'restaurant', 'restaurants', 'chef', 'chefs', 'cooking',
+    'cuisine', 'dining', 'menu', 'michelin', 'wine', 'beer', 'coffee', 'baking', 'grocery',
+    'groceries', 'fast food', 'food prices', 'meal', 'meals', 'dish', 'snack',
+  ],
+  travel: [
+    'travel', 'travelers', 'travellers', 'tourism', 'tourist', 'tourists', 'airline', 'airlines',
+    'airport', 'airports', 'flight', 'flights', 'hotel', 'hotels', 'cruise', 'vacation',
+    'passport', 'destination', 'resort', 'frequent flyer',
+  ],
+  autos: [
+    'cars', 'automaker', 'automakers', 'carmaker', 'carmakers',
+    'electric vehicle', 'electric vehicles', 'ev', 'evs', 'suv', 'pickup truck', 'sedan',
+    'tesla', 'toyota', 'ford', 'gm', 'volkswagen', 'bmw', 'byd', 'hyundai', 'honda',
+    'dealership', 'horsepower', 'self-driving', 'autonomous driving',
+  ],
+  gaming: [
+    'gaming', 'video game', 'video games', 'gamers', 'console', 'playstation', 'xbox',
+    'nintendo', 'switch 2', 'steam', 'esports', 'game studio', 'game developer', 'gameplay',
+    'dlc', 'rpg', 'multiplayer', 'twitch',
+  ],
   world: [
     'war', 'conflict', 'military', 'troops', 'ceasefire', 'invasion', 'missile', 'attack', 'protest',
     'earthquake', 'disaster', 'refugees', 'humanitarian', 'coup', 'united nations', 'summit',
@@ -92,8 +144,9 @@ const CATEGORY_TERMS = {
 };
 
 const CATEGORY_PRIORITY = [
-  'politics', 'markets', 'realestate', 'business', 'technology', 'sports',
-  'entertainment', 'fashion', 'culture', 'science', 'health', 'environment', 'world',
+  'politics', 'conflict', 'law', 'markets', 'energy', 'realestate', 'business', 'technology',
+  'gaming', 'autos', 'sports', 'entertainment', 'fashion', 'culture', 'food', 'travel',
+  'education', 'religion', 'science', 'health', 'environment', 'world',
 ];
 const PRIORITY = Object.fromEntries(CATEGORY_PRIORITY.map((category, index) => [category, index]));
 
@@ -111,6 +164,20 @@ const ITEM_CATEGORY_MAP = {
   books: 'culture', literature: 'culture', culture: 'culture', fashion: 'fashion',
   style: 'fashion', beauty: 'fashion', environment: 'environment', climate: 'environment',
   'climate change': 'environment', world: 'world', international: 'world', news: 'world',
+  opinion: 'opinion', commentary: 'opinion', 'op-ed': 'opinion', 'op-eds': 'opinion',
+  editorial: 'opinion', editorials: 'opinion', columns: 'opinion', columnists: 'opinion',
+  comment: 'opinion', voices: 'opinion',
+  defense: 'conflict', defence: 'conflict', military: 'conflict',
+  'national security': 'conflict', war: 'conflict', conflict: 'conflict', terrorism: 'conflict',
+  law: 'law', crime: 'law', courts: 'law', justice: 'law', legal: 'law', 'law & justice': 'law',
+  energy: 'energy', oil: 'energy', 'oil and gas': 'energy', 'oil & gas': 'energy',
+  education: 'education', schools: 'education', universities: 'education',
+  'higher education': 'education', religion: 'religion', faith: 'religion',
+  'religion and belief': 'religion', food: 'food', 'food & drink': 'food',
+  'food and drink': 'food', recipes: 'food', restaurants: 'food', travel: 'travel',
+  tourism: 'travel', aviation: 'travel', autos: 'autos', cars: 'autos', motoring: 'autos',
+  automotive: 'autos', 'electric vehicles': 'autos', gaming: 'gaming', 'video games': 'gaming',
+  esports: 'gaming',
 };
 
 const REGION_HINTS = [
@@ -123,7 +190,16 @@ const REGION_HINTS = [
 ];
 
 const TERM_WEIGHTS = {
-  politics: ['president', 'prime minister', 'election', 'parliament', 'congress', 'senate', 'war', 'ceasefire'],
+  politics: ['president', 'prime minister', 'election', 'parliament', 'congress', 'senate'],
+  conflict: ['war', 'ceasefire', 'airstrike', 'troops', 'missile', 'military'],
+  law: ['trial', 'sentenced', 'convicted', 'lawsuit', 'supreme court', 'indicted'],
+  energy: ['oil prices', 'opec', 'natural gas', 'power grid', 'nuclear power'],
+  education: ['school', 'students', 'university', 'teachers', 'student loans'],
+  religion: ['pope', 'church', 'mosque', 'religious', 'vatican'],
+  food: ['recipe', 'restaurant', 'chef', 'cooking'],
+  travel: ['airline', 'tourism', 'flights', 'hotel', 'travel'],
+  autos: ['automaker', 'carmaker', 'electric vehicle', 'tesla'],
+  gaming: ['video game', 'playstation', 'xbox', 'nintendo', 'gaming'],
   markets: ['stock market', 'stocks', 's&p 500', 'nasdaq', 'federal reserve', 'rate cut', 'bond yields', 'bitcoin'],
   realestate: ['real estate', 'housing', 'mortgage', 'home prices', 'commercial real estate'],
   business: ['earnings', 'economy', 'tariff', 'ipo', 'merger', 'layoffs'],
@@ -143,8 +219,15 @@ function countTerm(text, term) {
   return re.test(text) ? 1 : 0;
 }
 
+const OPINION_TITLE = /^\s*(opinion|op-ed|editorial|commentary|column|analysis and opinion)\s*[:|\-–—]/i;
+
 export function classifyArticle(article) {
   const text = ` ${article.title} ${article.summary} `.toLowerCase();
+
+  // Op-eds are labeled as such in many headlines ("Opinion: …", "OPINION | …").
+  if (OPINION_TITLE.test(article.title || '')) {
+    return { category: 'opinion', region: classifyRegion(article, text) };
+  }
 
   // A section feed already tells us its editorial category.
   if (article.feedCategory && article.feedCategory !== 'world') {

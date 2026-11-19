@@ -1297,6 +1297,16 @@ h1, h2, h3, h4, p { margin: 0; }
 .image-fallback.cat-culture { background: linear-gradient(135deg, #3a2833, #926b7d); }
 .image-fallback.cat-fashion { background: linear-gradient(135deg, #3d2f2b, #a47d69); }
 .image-fallback.cat-environment { background: linear-gradient(135deg, #283c2e, #6c926d); }
+.image-fallback.cat-opinion { background: linear-gradient(135deg, #3a3326, #8f8162); }
+.image-fallback.cat-conflict { background: linear-gradient(135deg, #2d2f2a, #6f7464); }
+.image-fallback.cat-energy { background: linear-gradient(135deg, #3c3220, #a08850); }
+.image-fallback.cat-law { background: linear-gradient(135deg, #2a2d3a, #69708e); }
+.image-fallback.cat-education { background: linear-gradient(135deg, #2b3640, #6d8798); }
+.image-fallback.cat-religion { background: linear-gradient(135deg, #362c3d, #85729a); }
+.image-fallback.cat-gaming { background: linear-gradient(135deg, #2a2540, #6e62a3); }
+.image-fallback.cat-food { background: linear-gradient(135deg, #3d2c22, #a7774f); }
+.image-fallback.cat-travel { background: linear-gradient(135deg, #23363d, #5d8f9c); }
+.image-fallback.cat-autos { background: linear-gradient(135deg, #2c2f33, #73808c); }
 
 /* ——— Category view ——— */
 .category-view { padding-top: 46px; padding-bottom: 40px; }
@@ -2832,3 +2842,17 @@ h1, h2, h3, h4, p { margin: 0; }
 .around-world-region:hover { color: var(--ink); }
 
 .owner-tag { font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-soft); white-space: nowrap; }
+
+/* 23 sections no longer fit one row on computers, and a mouse can't easily
+   scroll a hidden-scrollbar row sideways, so the menu wraps to two lines. */
+@media (min-width: 761px) {
+  .catnav-inner { flex-wrap: wrap; overflow-x: visible; row-gap: 0; }
+  .catnav-inner .nav-item { padding: 10px 0; }
+}
+/* On phones the row still swipes; a fade on the right hints at more. */
+@media (max-width: 760px) {
+  .catnav-inner {
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+}
